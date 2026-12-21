@@ -42,3 +42,7 @@
   .werk{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0} .werk button{padding:6px 12px;font-size:16px} .werk button[aria-pressed=true]{border-color:var(--lampe);box-shadow:inset 0 0 0 2px var(--lampe)}
   .tippbar{cursor:pointer} .tippbar:focus-visible{outline:3px solid var(--lampe)}
   .heim{display:inline-flex;align-items:center;min-height:42px;font-weight:700;text-decoration:none} .heim:hover{text-decoration:underline}
+  .fahrt{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start} .tafel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#05080f;border:6px solid #39434e;border-radius:10px;padding:12px}
+  .tafel button{display:flex;flex-direction:column;align-items:center;line-height:1.15;background:#141a24;border-color:#2b3442;border-radius:4px;padding:8px 2px;font-variant-numeric:tabular-nums} .tafel button>b{font-size:1.7rem;color:#ffdf8a} .tafel button.gewaehlt{background:#3b4a1f;border-color:#b9dd63}
+  .spur button{width:100%;text-align:left;display:flex;gap:12px;align-items:center;margin-bottom:8px} .spur i{margin-left:auto;font:700 1.5rem/1 "Segoe UI",system-ui,sans-serif;color:var(--lampe)} .spur button[aria-pressed=true]{border-color:var(--lampe);box-shadow:inset 0 0 0 2px var(--lampe)}
+  @media (max-width:760px){.fahrt{grid-template-columns:minmax(0,1fr)}}

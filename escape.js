@@ -23,7 +23,7 @@ const pruef = t => { let h = 7; for (const c of t) h = (h * 131 + c.charCodeAt(0
 
 // Zahlenschloss mit zwei Rädern. ziel = pruef(code)
 function schloss(ziel, offen) {
-  const z = [0, 0], felder = [], melde = el("p", { class: "s-melde", role: "status" });
+  let falsch = 0; const z = [0, 0], felder = [], melde = el("p", { class: "s-melde", role: "status" });
   const rad = i => {
     const f = el("output", { class: "s-zahl" }, "0"); felder.push(f);
     const dreh = n => { z[i] = (z[i] + n + 10) % 10; f.textContent = z[i]; melde.textContent = ""; };
@@ -32,7 +32,7 @@ function schloss(ziel, offen) {
   const auf = el("button", { class: "haupt", onclick: () => {
     if (pruef(z.join("")) === ziel) { auf.disabled = true; k.classList.add("offen"); melde.textContent = "Klack! Das Schloss ist offen."; setTimeout(() => offen(z.join("")), 1000); return; }
     k.classList.remove("ruettel"); void k.offsetWidth; k.classList.add("ruettel"); auf.disabled = true;
-    let n = 5; const tick = () => { if (n) { melde.textContent = `Das passt nicht. Das Schloss klemmt noch ${n--} s.`; setTimeout(tick, 1000); } else { auf.disabled = false; melde.textContent = "Rechnet noch einmal nach."; } }; tick();
+    let n = Math.min(40, 5 * 2 ** falsch++); const tick = () => { if (n) { melde.textContent = `Das passt nicht. Das Schloss klemmt noch ${n--} s.`; setTimeout(tick, 1000); } else { auf.disabled = false; melde.textContent = "Rechnet noch einmal nach."; } }; tick();
   } }, "Schloss öffnen");
   const k = el("div", { class: "schloss" }, svg('<svg class="s-buegel" viewBox="0 0 120 60" aria-hidden="true"><path d="M28 60V38a32 30 0 0 1 64 0v22" fill="none" stroke="#8fa5ad" stroke-width="13"/></svg>'),
     el("div", { class: "s-koerper" }, el("div", { class: "s-reihe" }, rad(0), rad(1)), auf), melde);

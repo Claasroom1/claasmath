@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Raumstation Kubus – Escape-Room Würfel und Quader</title>
+<link rel="stylesheet" href="escape.css"><link rel="stylesheet" href="rahmen.css">
+<style>
+  :root{--nacht:#090d18;--tief:#141b2c;--stein:#212c43;--rand:#435572;--nebel:#e9eff6;--grau:#b2bfd0;--lampe:#8ff0c0;--a:#7cc9ff;--b:#ffb86b}
+  .netze{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .netze button{padding:6px;aspect-ratio:1;min-height:0;background:#dfe7ef;border-width:3px} .netze svg{width:100%;height:100%;display:block} .netze button[aria-pressed=true]{background:#8ff0c0;border-color:#fff;box-shadow:0 0 0 3px var(--lampe)}
+  .brett{background:#e4ebf2} .tafel button>b{color:var(--lampe)} .tafel button.gewaehlt{background:#1c4a3a;border-color:var(--lampe)}
+</style>
+</head>
+<body>
+<main id="feld"></main>
+<script src="escape.js"></script><script src="rahmen.js"></script><script src="kubusbild.js"></script>
+<script>
+"use strict";
+const K="#1b2734", GOLD="#ffc53d", poly=(l,f,w=2.5)=>`<path d="M${l.map(p=>p.map(v=>(+v).toFixed(1)).join(" ")).join("L")}Z" fill="${f}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const wort=(x,y,t,g=22,f=K)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${g}" fill="${f}">${t}</text>`;
+// ---------- 1: Würfelnetze ----------
+const NETZE={1:[".#../####/.#..","#.../####/#...","##../####","###/###","#.../####/...#","##../.###/..#."],
+ 2:["#.../####/..#.","##../.###/.#..","####/.##.","###../..###",".#../####/..#.","###/#.#/#..","##../.##./..##","#####/..#.."],
+ 3:["##../.###/...#","##/##/##","..#/###/#../#..","..##/.##./##..","##../####","#./#./##/.#/.#",".#./.##/##./.#.","###/#../##.",".#./##./.#./.##"]};
+const GEGEN={1:["..4./6153/..2.","6"],2:["35../.261/..4.","4"],3:["..14/.63./52..","5"]};
+const netz=(t,s,mal)=>{ const r=t.split("/"), b=Math.max(...r.map(x=>x.length)); let z=""; r.forEach((l,y)=>[...l].forEach((c,x)=>{ if(c!==".") z+=mal(c,x*s,y*s); })); return `viewBox="-3 -3 ${b*s+6} ${r.length*s+6}">${z}`; };
+function falten(){ return doppelt(i=>{
+  if(!i){ const g=el("div",{class:"netze"}); NETZE[S.stufe].forEach((t,k)=>{ const b=el("button",{"aria-pressed":"false","aria-label":"Platte "+(k+1),onclick:()=>b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"))},svg(`<svg ${netz(t,20,(c,x,y)=>`<rect x="${x}" y="${y}" width="20" height="20" fill="#5f87b5" stroke="#12202e" stroke-width="1.500"/>`)}</svg>`)); g.append(b); });
+    return seite(i,el("p",{class:"regel"},"Wie viele Platten lassen sich zu einem Würfel falten?"),el("p",{},"Tippt sie an und zählt."),g); }
+  const [t,g]=GEGEN[S.stufe];
+  return seite(i,el("p",{class:"regel"},"Dieses Netz wird zu einem Würfel gefaltet. Welche Zahl liegt der goldenen Fläche gegenüber?"),svg(`<svg class="brett" ${netz(t,60,(c,x,y)=>`<rect x="${x}" y="${y}" width="60" height="60" fill="${c===g?GOLD:"#cfdcea"}" stroke="${K}" stroke-width="3"/>${wort(x+30,y+41,c,32)}`)}</svg>`));
+}); }
+// ---------- 2: Würfelbauten (Höhen von hinten nach vorn) ----------
+const BAU={1:[[[3,2],[1,1]],[[2,2,1],[2,1,0]]],2:[[[3,3,2],[3,2,1],[2,1,0]],[[3,3,2],[3,2,2],[2,1,1]]],3:[[[4,3,3],[4,3,1],[2,2,1]],[[4,4,3,1],[4,3,2,1],[3,2,1,0]]]};
+function bauBild(h){
+  const m=Math.max(...h.flat()), t=h.length, b=h[0].length, s=Math.min(420/(m+(t+b)/2),540/((t+b)*.866)), ox=300+(t-b)*s*.433, oy=18+m*s+(450-36-(m+(t+b)/2)*s)/2, P=(x,y,z)=>[ox+(x-y)*s*.866,oy+(x+y)*s*.5-z*s]; let z="";
+  h.forEach((r,y)=>r.forEach((n,x)=>{ if(!n) z+=poly([P(x,y,0),P(x+1,y,0),P(x+1,y+1,0),P(x,y+1,0)],"#cbd6e0",1.5); for(let k=0;k<n;k++) z+=poly([P(x,y,k+1),P(x+1,y,k+1),P(x+1,y+1,k+1),P(x,y+1,k+1)],"#d7e8f8")+poly([P(x,y+1,k+1),P(x+1,y+1,k+1),P(x+1,y+1,k),P(x,y+1,k)],"#8fb2d6")+poly([P(x+1,y+1,k+1),P(x+1,y,k+1),P(x+1,y,k),P(x+1,y+1,k)],"#5a7fa8"); }));
+  return svg(`<svg class="brett" viewBox="0 0 600 450" role="img" aria-label="Bauwerk aus Würfeln">${z}</svg>`);
+}
+function bauten(){ return doppelt(i=>{
+  const st=S.stufe, einer=st===3||(st===2&&!i), frage=!i?"Aus wie vielen Würfeln besteht dieses Modul?":st===3?"Wie viele Würfel fehlen noch bis zum kleinsten großen Würfel, in den dieses Modul passt?":"Wie viele Würfel fehlen, bis dieses Modul ein vollständiger Quader ist?";
+  return seite(i,el("p",{class:"regel"},frage),bauBild(BAU[st][i]),el("p",{style:"margin:10px 0 0"},"Unter jedem Würfel ist alles gefüllt.",einer?" Eure Ziffer ist die Einerziffer der Anzahl.":" Die Anzahl ist eure Ziffer.",!i||st===3?"":" Er wird nicht höher, breiter oder tiefer."));
+}); }
+// ---------- 3: Volumen ----------
+function quader(b,h,t,lb,lh,lt){   // Schrägbild mit Maßen, Zahlen in Einheiten
+  const s=Math.min(360/(b+t*.4),290/(h+t*.4)), w=b*s, k=h*s, d=t*s*.4, x=(600-w-d)/2-10, y=(450-k-d)/2+d-8, f=l=>l==="?"?"#a3271c":K;
+  return poly([[x,y],[x+w,y],[x+w,y+k],[x,y+k]],"#a9c7e4")+poly([[x,y],[x+d,y-d],[x+w+d,y-d],[x+w,y]],"#dcebf8")+poly([[x+w,y],[x+w+d,y-d],[x+w+d,y+k-d],[x+w,y+k]],"#6f95bd")+`<path d="M${x} ${y+k}L${x+d} ${y+k-d}H${x+w+d}M${x+d} ${y+k-d}V${y-d}" fill="none" stroke="${K}" stroke-width="2" stroke-dasharray="7 6"/>`
+   +wort(x+w/2,y+k+28,lb,24,f(lb))+`<text x="${x+w+d+10}" y="${y+k/2-d}" font-size="24" fill="${f(lh)}">${lh}</text><text x="${x+w+d/2+10}" y="${y+k-d/2+22}" font-size="24" fill="${f(lt)}">${lt}</text>`;
+}
+function raeumeV(){ return doppelt(i=>{
+  const st=S.stufe; let z, frage, zif;
+  if(st===1){ z=i?quader(6,3,4,"6 m","?","4 m"):quader(5,4,4,"5 m","4 m","4 m"); frage=i?"Dieser Laderaum hat ein Volumen von 72 m³. Wie viele Meter ist er hoch?":"Wie viele Kubikmeter passen in diesen Laderaum?"; zif=i?"Die Höhe ist eure Ziffer.":"Eure Ziffer ist die Zehnerziffer des Volumens."; }
+  if(st===2){ z=i?quader(12,6,5,"12 cm","?","5 cm"):quader(40,30,5,"40 cm","30 cm","5 cm"); frage=i?"Dieser Akku hat ein Volumen von 360 cm³. Wie viele Zentimeter ist er hoch?":"Wie viele Liter passen in diesen Wassertank?"; zif=i?"Die Höhe ist eure Ziffer.":"Die Anzahl der Liter ist eure Ziffer."; }
+  if(st===3&&i){ z=quader(8,8,8,"?","?","?"); frage="Dieser Würfel hat einen Oberflächeninhalt von 384 cm². Wie viele Zentimeter ist eine Kante lang?"; zif="Die Kantenlänge ist eure Ziffer."; }
+  if(st===3&&!i){ const s=29,d=5*s*.4,x=115,y=88,p=(a,b)=>[x+a*s,y+b*s],q=(a,b)=>[x+a*s+d,y+b*s-d]; z=poly([p(0,0),p(4,0),p(4,7),p(10,7),p(10,10),p(0,10)],"#a9c7e4")+poly([p(0,0),q(0,0),q(4,0),p(4,0)],"#dcebf8")+poly([p(4,0),q(4,0),q(4,7),p(4,7)],"#6f95bd")+poly([p(4,7),q(4,7),q(10,7),p(10,7)],"#dcebf8")+poly([p(10,7),q(10,7),q(10,10),p(10,10)],"#6f95bd")
+     +wort(x+5*s,y+10*s+28,"10 cm",23)+wort(x+2*s+d,y-d-10,"4 cm",23)+`<text x="${x-10}" y="${y+5*s+8}" text-anchor="end" font-size="23" fill="${K}">10 cm</text><text x="${x+10*s+d+9}" y="${y+8.5*s-d+8}" font-size="23" fill="${K}">3 cm</text><text x="${x+10*s+d/2+9}" y="${y+10*s-d/2+20}" font-size="23" fill="${K}">5 cm</text>`; frage="Berechnet das Volumen dieses Bauteils in Kubikzentimetern."; zif="Eure Ziffer ist die Zehnerziffer des Volumens."; }
+  return seite(i,el("p",{class:"regel"},frage),svg(`<svg class="brett" viewBox="0 0 600 450">${z}</svg>`),el("p",{style:"margin:10px 0 0"},zif));
+}); }
+// ---------- 4: rollender Würfel. [oben, vorn, rechts, Weg] ----------
+const ROLL={1:[[1,2,3,"rrv"],[6,3,2,"vrr"]],2:[[2,1,4,"rrvvl"],[5,4,1,"vrrhr"]],3:[[3,2,6,"rvvrrhr"],[4,6,5,"vvrhrrv"]]};
+const AUGEN={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[0,1],[0,2],[2,0],[2,1],[2,2]]};
+function rollen(){ return doppelt(i=>{
+  const [o,v,re,w]=ROLL[S.stufe][i], D={r:[1,0],l:[-1,0],v:[0,1],h:[0,-1]}, z=[[0,0]]; for(const c of w){ const [x,y]=z[z.length-1]; z.push([x+D[c][0],y+D[c][1]]); }
+  const nx=Math.min(...z.map(p=>p[0])), ny=Math.min(...z.map(p=>p[1])), bx=Math.max(...z.map(p=>p[0]))-nx+1, by=Math.max(...z.map(p=>p[1]))-ny+1, s=Math.min(78,330/bx), X=x=>245+(330-bx*s)/2+(x-nx)*s, Y=y=>(450-by*s)/2+(y-ny)*s, notiz=z.map(()=>0);
+  const seiteW=(n,a,u,q,f)=>poly([a,[a[0]+u[0],a[1]+u[1]],[a[0]+u[0]+q[0],a[1]+u[1]+q[1]],[a[0]+q[0],a[1]+q[1]]],f,3)+AUGEN[n].map(([p,r])=>{ const e=.24+p*.26,g=.24+r*.26; return `<circle cx="${a[0]+u[0]*e+q[0]*g}" cy="${a[1]+u[1]*e+q[1]*g}" r="8" fill="${K}"/>`; }).join("");
+  const wuerfel=seiteW(v,[28,195],[120,0],[0,120],"#fff")+seiteW(o,[80,143],[120,0],[-52,52],"#e8eef4")+seiteW(re,[148,195],[52,-52],[0,120],"#c3d0dc")+wort(114,128,"oben",18)+wort(88,342,"vorn",18)+wort(186,330,"rechts",18);
+  let g=wuerfel; z.forEach(([x,y],k)=>{ g+=`<g data-k="${k}"><rect x="${X(x)}" y="${Y(y)}" width="${s}" height="${s}" fill="${k===z.length-1?GOLD:"#fff"}" stroke="${K}" stroke-width="2.500"/><text x="${X(x)+s/2}" y="${Y(y)+s/2+11}" text-anchor="middle" font-size="32" fill="#1d5c9c"></text>${k===0?`<text x="${X(x)+s/2}" y="${Y(y)+15}" text-anchor="middle" font-size="13" fill="${K}">Start</text>`:k===z.length-1?`<text x="${X(x)+s/2}" y="${Y(y)+s-6}" text-anchor="middle" font-size="13" fill="${K}">Ziel</text>`:""}</g>`; });
+  [...w].forEach((c,k)=>{ const [x,y]=z[k], cx=X(x)+s/2+D[c][0]*s/2, cy=Y(y)+s/2+D[c][1]*s/2; g+=`<g pointer-events="none" transform="translate(${cx} ${cy}) rotate(${{r:0,v:90,l:180,h:270}[c]})"><circle r="12" fill="#a3271c"/><path d="M-6 0H5M0 -5L6 0L0 5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`; });
+  const b=svg(`<svg class="brett" viewBox="0 0 600 450">${g}</svg>`); b.querySelectorAll("g[data-k]").forEach(q=>tippbar(q,"Feld "+(+q.dataset.k+1)+", Notiz ändern",()=>{ const k=+q.dataset.k; notiz[k]=(notiz[k]+1)%7; q.querySelector("text").textContent=notiz[k]||""; }));
+  return seite(i,el("p",{class:"regel"},"Der Würfel kippt entlang der Pfeile über den Plan. Welche Augenzahl liegt am Ziel oben?"),b,el("p",{style:"margin:10px 0 0"},"Ihr seht den Plan von oben, unten im Plan ist vorn. Tippt auf ein Feld, um euch die obere Zahl zu notieren."));
+}); }
+// ---------- 5: Bordcomputer ----------
+const PLAN={1:["Volumen eines Würfels mit der Kantenlänge 3 cm","Volumen eines Quaders: 5 cm lang, 4 cm breit, 2 cm hoch","Oberflächeninhalt eines Würfels mit der Kantenlänge 2 cm","Volumen eines Quaders: 6 cm lang, 3 cm breit, 2 cm hoch","Oberflächeninhalt eines Quaders: 4 cm lang, 3 cm breit, 2 cm hoch"],
+ 2:["Oberflächeninhalt eines Würfels mit der Kantenlänge 5 cm","Volumen eines Quaders: 8 cm lang, 5 cm breit, 3 cm hoch","Oberflächeninhalt eines Quaders: 6 cm lang, 4 cm breit, 3 cm hoch","Volumen eines Würfels mit der Kantenlänge 6 cm","Länge aller Kanten eines Quaders zusammen: 7 cm lang, 5 cm breit, 4 cm hoch"],
+ 3:["Zwei Würfel mit der Kantenlänge 4 cm werden zu einem Quader zusammengeklebt. Oberflächeninhalt des Quaders?","Ein Würfel hat einen Oberflächeninhalt von 96 cm². Sein Volumen?","Ein Quader ist 9 cm lang und 5 cm breit. Sein Volumen ist 180 cm³. Sein Oberflächeninhalt?","Aus 84 cm Draht wird das Kantenmodell eines Würfels gebaut. Volumen des Würfels?","Eine Schachtel ohne Deckel ist 10 cm lang, 6 cm breit und 4 cm hoch. Wie viel Pappe braucht man ohne Klebelaschen?"]};
+const WERTE={1:"27 cm³|K,40 cm³|O,24 cm²|M,36 cm³|E,52 cm²|T,9 cm³|A,54 cm²|R,40 cm²|S,11 cm³|L,8 cm³|I,24 cm³|N,36 cm²|D,26 cm²|U,72 cm²|G,76 cm²|B,52 cm³|H",
+ 2:"150 cm²|O,120 cm³|R,108 cm²|B,216 cm³|I,64 cm|T,25 cm²|A,125 cm³|E,158 cm²|N,54 cm²|S,72 cm³|L,216 cm²|U,36 cm²|K,16 cm|M,32 cm|D,140 cm³|G,150 cm³|P",
+ 3:"160 cm²|S,64 cm³|O,202 cm²|N,343 cm³|D,188 cm²|E,192 cm²|T,96 cm³|R,128 cm³|A,64 cm²|I,101 cm²|L,180 cm²|M,294 cm²|K,248 cm²|U,240 cm³|P,216 cm³|G,202 cm³|B"}, WORTP={1:974378,2:526533,3:983693};
+const luke=()=>codewort({felder:mischen(WERTE[S.stufe].split(",").map(x=>x.split("|")),zufall(5+S.stufe)),plan:PLAN[S.stufe],wort:WORTP[S.stufe],knopf:"Codewort eingeben",nein:"Der Bordcomputer sperrt die Eingabe noch"});
+const TN=["Stellt euch eine Fläche als Boden vor und klappt die anderen hoch. Wenn zwei Flächen übereinanderliegen, ist es kein Würfelnetz.","Gegenüberliegende Flächen berühren sich nie. Liegen drei Flächen in einer Reihe, sind die erste und die dritte gegenüber."], TR=["Gegenüberliegende Augenzahlen ergeben zusammen immer 7. So kennt ihr auch die Seiten, die man nicht sieht.","Kippt der Würfel nach rechts, kommt die linke Seite nach oben. Kippt er nach vorn, kommt die hintere Seite nach oben."];
+raumStarten({merk:"escape-raumstation-kubus",titel:"Raumstation Kubus",ort:"Modul",bild:kubusBild,ziel:{1:[126992,127384,127514,127121],2:[127123,127388,127255,126857],3:[127121,126862,127650,126858]},zeitText:"Der Strom wird knapp, beeilt euch!",
+ intro:["Die Raumstation Kubus kreist hoch über der Erde. Jedes Modul ist ein Würfel, jede Kiste ein Quader. Doch heute Nacht hat ein Teilchensturm die Station lahmgelegt.","Vier Module sind dunkel, und die Rettungskapsel ist versiegelt. Der Bordcomputer gibt sie erst frei, wenn alle Module wieder Strom haben und das Codewort stimmt.","Spielt zu zweit oder in zwei Teams. Ein Teil löst Seite A, der andere Seite B. Nur gemeinsam geht das Schloss auf. Legt Papier und Stift bereit."],
+ stationen:[["Die Faltplatten","Aus flachen Platten werden an Bord würfelförmige Behälter gefaltet. Nicht jede Platte ist geeignet."],["Die Modulbauten","Die Module der Station sind aus gleich großen Würfeln gebaut."],["Der Laderaum","Volumen eines Quaders: Länge mal Breite mal Höhe."],["Der rollende Würfel","In der Schwerelosigkeit hat sich ein Spielwürfel selbstständig gemacht. Auf Vorder- und Rückseite, oben und unten, links und rechts stehen zusammen immer 7 Augen."],["Der Bordcomputer","Berechnet die Körper. Jedes Ergebnis steht auf der Anzeige und gehört zu einem Buchstaben. Achtet auf die Einheiten!"]],
+ sprueche:["Vier Module sind ohne Strom. Beginnt im Modul mit den Faltplatten.","Das erste Modul leuchtet wieder. Weiter geht es bei den Bauplänen der Station.","Zwei Module sind am Netz. Jetzt kommt der Laderaum an die Reihe.","Nur noch ein dunkles Modul. Aber was rollt da durch den Gang?","Alle Module haben Strom. Der Bordcomputer wartet auf das Codewort."],
+ raeume:[falten,bauten,raeumeV,rollen,luke],
+ tipps:{1:[TN,["Zählt Turm für Turm: Wie hoch ist jeder Turm? Addiert dann.","Seite B: Berechnet erst, wie viele Würfel der volle Quader hat. Zieht dann die vorhandenen Würfel ab."],["Seite A: Rechnet 5 · 4 · 4.","Seite B: Rechnet erst Länge mal Breite. Wie oft passt das Ergebnis in 72?"],TR,["Volumen eines Quaders: Länge · Breite · Höhe. Die Einheit ist cm³.","Oberflächeninhalt: Berechnet alle sechs Flächen und addiert sie. Die Einheit ist cm²."]],
+  2:[TN,["Zählt Turm für Turm: Wie hoch ist jeder Turm? Addiert dann.","Seite B: Berechnet erst, wie viele Würfel der volle Quader hat. Zieht dann die vorhandenen Würfel ab."],["Seite A: 1000 cm³ sind genau 1 Liter.","Seite B: Rechnet erst Länge mal Breite. Wie oft passt das Ergebnis in 360?"],TR,["Oberflächeninhalt: Je zwei Flächen sind gleich groß. Berechnet drei verschiedene Flächen, addiert sie und verdoppelt.","Ein Quader hat 12 Kanten: vier in der Länge, vier in der Breite und vier in der Höhe."]],
+  3:[TN,["Zählt Turm für Turm: Wie hoch ist jeder Turm? Addiert dann.","Seite B: Die längste Seite des Moduls bestimmt die Kantenlänge des großen Würfels."],["Seite A: Zerlegt das Bauteil in zwei Quader. Der obere ist 10 cm minus 3 cm hoch.","Seite B: Ein Würfel hat sechs gleich große Flächen. Wie groß ist eine davon?"],TR,["Zeile 1: Zeichnet den neuen Quader und notiert seine drei Maße. Zeile 4: Ein Würfel hat 12 gleich lange Kanten.","Zeile 3: Berechnet zuerst die fehlende Höhe. Zeile 5: Ohne Deckel sind es nur fünf Flächen."]]},
+ ende:{titel:"Kapsel frei!",text:"Alle Lichter gehen an, die Luke öffnet sich zischend. Durch das Fenster der Rettungskapsel seht ihr die Erde immer größer werden. „Willkommen zurück“, meldet die Bodenstation. „So gute Baumeister hatten wir noch nie an Bord.“"}});
+</script>
+</body>
+</html>

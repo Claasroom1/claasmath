@@ -1,5 +1,5 @@
 // Spielrahmen für Escape-Rooms: Start, Übersicht, vier Schlösser, letztes Rätsel, Hilfen, Uhr, Weiterspielen.
-// raumStarten({merk,titel,intro:[…],ort,bild(o),stationen:[[Name,Auftrag]…5],sprueche:[5],ziel:[4 Prüfzahlen],raeume:[5 Funktionen],tipps:{1:[[..],..],2:..,3:..},zeitText,ende:{titel,text}})
+// raumStarten({merk,titel,intro:[…],ort,bild(o),stationen:[[Name,Auftrag]…5],sprueche:[5],ziel:[4 Prüfzahlen] oder je Stufe {1:[…],2:[…],3:[…]} (besser: Codes lassen sich nicht aus einer anderen Stufe abschreiben),raeume:[5 Funktionen],tipps:{1:[[..],..],2:..,3:..},zeitText,ende:{titel,text}})
 "use strict";
 let S = null, sicht = "start", R = null;
 const feld = document.getElementById("feld"), STERNE = n => "★".repeat(n);
@@ -62,10 +62,21 @@ function ende() {
 }
 // Bausteine für Rätsel
 const seite = (i, ...k) => el("section", { class: "seite " + "ab"[i] }, el("h3", {}, "Seite " + "AB"[i]), ...k);
-const zu = () => schloss(R.ziel[S.stock], c => { S.codes[S.stock] = c; S.stock++; sichern(); uebersicht(); });
+const zu = () => schloss((Array.isArray(R.ziel) ? R.ziel : R.ziel[S.stufe])[S.stock], c => { S.codes[S.stock] = c; S.stock++; sichern(); uebersicht(); });
 const doppelt = f => el("div", { class: "raetsel" }, f(0), f(1), zu());
 const mischen = (l, r) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 function tippbar(e, name, f) {
   e.classList.add("tippbar"); e.setAttribute("role", "button"); e.setAttribute("tabindex", "0"); e.setAttribute("aria-label", name);
   e.onclick = f; e.onkeydown = v => { if (v.key === "Enter" || v.key === " ") { v.preventDefault(); f(); } };
+}
+// Letztes Rätsel: Ergebnisse auf einer Tafel suchen, jedes gehört zu einem Buchstaben. felder [[Text mit {Bruch}, Buchstabe]…]
+function codewort(o) {
+  let akt = 0, falsch = 0; const ges = o.plan.map(() => null), t = el("div", { class: "tafel" }), sp = el("div", { class: "spur" }), melde = el("p", { role: "status" });
+  const zeig = () => { sp.replaceChildren(...o.plan.map((x, k) => el("button", { "aria-pressed": String(k === akt), onclick: () => { akt = k; zeig(); } }, el("span", {}, `${k + 1}. `, ...text(x)), el("i", {}, ges[k] || "?")))); for (const b of t.children) b.classList.toggle("gewaehlt", ges.includes(b.dataset.b)); };
+  for (const [x, b] of o.felder) t.append(el("button", { "data-b": b, onclick: () => { ges[akt] = b; const f = ges.indexOf(null); if (f >= 0) akt = f; melde.textContent = ""; zeig(); } }, el("span", {}, ...text(x)), el("b", {}, b))); zeig();
+  const los = el("button", { class: "haupt", onclick: () => {
+    if (ges.includes(null)) { melde.textContent = "Es fehlen noch Buchstaben."; return; } if (pruef(ges.join("")) === o.wort) { ende(); return; }
+    los.disabled = true; let n = Math.min(40, 5 * 2 ** falsch++); const tick = () => { if (!los.isConnected) return; if (n) { melde.textContent = `${o.nein} ${n--} s.`; setTimeout(tick, 1000); } else { los.disabled = false; melde.textContent = "Rechnet noch einmal nach."; } }; tick();
+  } }, o.knopf);
+  return el("div", { class: "fahrt" }, t, el("div", {}, sp, melde, el("div", { class: "fuss" }, los)));
 }

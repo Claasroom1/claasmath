@@ -35,7 +35,7 @@
 <header class="heft"><div class="innen"><h1 id="name"></h1><p><span>Mathe für Jahrgang 5 und 6: knobeln, üben, spielen.</span></p></div></header>
 <main class="innen" id="inhalt"></main>
 <footer><div class="innen">Ohne Anmeldung. Euer Spielstand bleibt auf eurem Gerät.</div></footer>
-<script src="escape.js"></script><script src="turm.js"></script><script src="spiegelbild.js"></script><script src="kartenbild.js"></script>
+<script src="escape.js"></script><script src="turm.js"></script><script src="spiegelbild.js"></script><script src="kartenbild.js"></script><script src="zugbild.js"></script><script src="kubusbild.js"></script><script src="kuechebild.js"></script>
 <script>
 "use strict";
 // ---------- Schriftzug, mit Zirkel und Lineal auf Kästchen gebaut ----------
@@ -49,9 +49,12 @@ const BUCH={C:[6,"M5.97 -5.97A3.5 3.5 0 1 0 5.97 -1.03",[3.5,-3.5,3.5]],l:[0,"M0
 // ---------- Inhalte: Neues = neue Zeile. Ohne „datei“ erscheint es als geplant. Leere Bereiche bleiben unsichtbar. ----------
 const BEREICHE=[["escape","Escape-Rooms","Rätsel lösen, Schlösser öffnen, entkommen. Zu zweit am Tablet oder mit der ganzen Klasse an der Tafel."],["ueben","Üben","Hier entstehen kurze Übungen, die ihr sofort selbst prüfen könnt."],["spiele","Spiele","Schnelle Runden für zwischendurch."]];
 const INHALTE=[
+  {bereich:"escape",titel:"Der Nachtexpress",datei:"nachtexpress.html",jg:"Jahrgang 5",thema:"Addition und Subtraktion",dauer:"30 bis 45 Minuten",text:"Mitten im Gebirge bleibt der Zug im Schnee stehen. Stellt ihr die Signale rechtzeitig auf Grün?",bild:()=>zugBild({karte:true})},
   {bereich:"escape",titel:"Das Spiegelkabinett",datei:"spiegelkabinett.html",jg:"Jahrgang 5",thema:"Spiegeln und Spiegelachsen",dauer:"30 bis 45 Minuten",text:"Der Jahrmarkt schließt, und ihr seid eingesperrt. Nur wer Spiegelbilder durchschaut, findet hinaus.",bild:()=>spiegelBild({karte:true})},
   {bereich:"escape",titel:"Die Karte des Kapitäns",datei:"karte-des-kapitaens.html",jg:"Jahrgang 5",thema:"Strecke, Strahl, Gerade und Koordinaten",dauer:"30 bis 45 Minuten",text:"Eine alte Seekarte, eine verschlossene Truhe und ein Geodreieck. Wo liegt der Schatz?",bild:()=>kartenBild({karte:true})},
   {bereich:"escape",titel:"Licht im Nebel",datei:"licht-im-nebel.html",jg:"Jahrgang 6",thema:"Bruchrechnen",dauer:"30 bis 45 Minuten",text:"Der Leuchtturm ist dunkel, und die Fähre kommt. Schafft ihr es rechtzeitig nach oben?",bild:()=>turmBild({karte:true}),druck:"druck/Licht-im-Nebel.pdf"},
+  {bereich:"escape",titel:"Die Zauberküche",datei:"zauberkueche.html",jg:"Jahrgang 6",thema:"Brüche multiplizieren und dividieren",dauer:"30 bis 45 Minuten",text:"Klein wie Mäuse nach einem Löffel Zaubertrank! Könnt ihr den Gegentrank richtig mischen?",bild:()=>kuecheBild({karte:true})},
+  {bereich:"escape",titel:"Raumstation Kubus",datei:"raumstation-kubus.html",jg:"Jahrgang 6",thema:"Würfel und Quader",dauer:"30 bis 45 Minuten",text:"Stromausfall hoch über der Erde. Bringt ihr die Station wieder in Gang und findet das Codewort?",bild:()=>kubusBild({karte:true})},
   {bereich:"ueben",titel:"Bruchrechnen",bild:()=>`<svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="33" fill="#fff" stroke="#16324a" stroke-width="3"/><path d="M38 38V5A33 33 0 1 1 5 38Z" fill="#ffc53d" stroke="#16324a" stroke-width="3" stroke-linejoin="round"/><path d="M38 38V71M38 38H71" stroke="#16324a" stroke-width="3"/></svg>`},
   {bereich:"ueben",titel:"Einmaleins",bild:()=>`<svg viewBox="0 0 76 76" aria-hidden="true">${Array.from({length:20},(_,i)=>`<circle cx="${8+i%5*15}" cy="${15+Math.floor(i/5)*15.500}" r="5.500" fill="${i%5<3?"#cf3b30":"#2f77a8"}"/>`).join("")}</svg>`},
   {bereich:"ueben",titel:"Geometrie",bild:()=>`<svg viewBox="0 0 76 76" aria-hidden="true"><path d="M4 58H72L38 24Z" fill="#cfe6f2" stroke="#16324a" stroke-width="3" stroke-linejoin="round"/><path d="M38 24V58M14 58v-6M22 58v-6M30 58v-6M46 58v-6M54 58v-6M62 58v-6" stroke="#16324a" stroke-width="2"/></svg>`},
