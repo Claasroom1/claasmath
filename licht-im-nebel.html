@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Licht im Nebel – Escape-Room Bruchrechnen</title>
+<link rel="stylesheet" href="escape.css">
+<style>
+  #kopf{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 18px;background:var(--tief);border-bottom:1px solid var(--rand)}
+  #kopf h1{font-size:1.25rem;margin-right:auto} #kopf button{padding:5px 13px;min-height:42px;font-size:16px}
+  #codes{display:flex;gap:6px} #codes span{min-width:44px;text-align:center;border:1px solid var(--rand);border-radius:6px;padding:4px 6px;font-weight:700;color:var(--grau);font-variant-numeric:tabular-nums} #codes span.da{background:var(--lampe);color:#2b1d00;border-color:var(--lampe)}
+  #zeit{font-variant-numeric:tabular-nums;font-weight:700;min-width:5ch}
+  main{max-width:1240px;margin:0 auto;padding:22px 18px 40px}
+  .zwei{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:30px;align-items:center}
+  .zwei>svg{width:100%;height:auto;max-height:calc(100vh - 130px);border-radius:12px;display:block}
+  .erz h2{font-size:clamp(2rem,4.4vw,3.2rem)} .erz p{max-width:52ch}
+  .wahl{border:0;padding:0;margin:18px 0} .wahl legend{padding:0;margin-bottom:6px;color:var(--grau)} .wahl div{display:flex;flex-wrap:wrap;gap:8px}
+  .wahl button[aria-pressed=true]{border-color:var(--lampe);box-shadow:inset 0 0 0 2px var(--lampe)} .wahl small{display:block;color:var(--grau);font-size:14px}
+  .stock{list-style:none;margin:18px 0;padding:0;display:flex;flex-direction:column-reverse;gap:8px} .stock button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:12px} .stock .jetzt{border-color:var(--lampe);color:var(--lampe);font-weight:700} .stock .auf{color:var(--gruen)}
+  .raumkopf{margin-bottom:16px} .raumkopf h2{font-size:clamp(1.7rem,3.4vw,2.4rem)} .raumkopf p{margin:6px 0 0;max-width:70ch}
+  .raetsel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 200px;gap:18px;align-items:start}
+  .raetsel.eins{grid-template-columns:minmax(0,1fr)}
+  .seite{background:var(--tief);border:1px solid var(--rand);border-top:5px solid var(--f);border-radius:12px;padding:14px;min-width:0} .seite.a{--f:var(--a)} .seite.b{--f:var(--b)}
+  .seite h3{font-size:1.15rem;color:var(--f);font-family:inherit;margin-bottom:6px} .seite p{margin:0 0 10px}
+  .regel{font-weight:700;font-size:1.1rem}
+  .gitter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px} .gitter button{padding:0;min-height:50px;font-size:1.05rem;border-radius:5px;font-variant-numeric:tabular-nums;background:#54636a;border-color:#2a3a42;color:#fff}
+  .gitter button[aria-pressed=true]{background:var(--lampe);color:#2b1d00;font-weight:700}
+  .treppe button{min-height:58px;background:#46565d} .treppe button.steht{background:var(--lampe);color:#2b1d00} .treppe.faellt button.steht{background:var(--rot)}
+  .tuer{min-height:62px;border:2px solid #7a5a35;border-radius:26px 26px 0 0;background:#4a3319;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:15px} .tuer.auf{background:#ffd98a;color:#2b1d00} .tuer b{font-size:1.5rem}
+  .marken{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px} .marken button{min-width:72px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 8px} .marken button[aria-pressed=true]{border-color:var(--lampe);box-shadow:inset 0 0 0 2px var(--lampe)} .marken i{font-style:normal;font-weight:700;color:var(--lampe);min-height:1.4em;font-size:1.2rem}
+  .seil{width:100%;height:auto;display:block;touch-action:manipulation} .seil g{cursor:pointer} .seil g:focus-visible rect{stroke:var(--lampe);stroke-width:2}
+  .kannen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px} .kanne{display:flex;flex-direction:column;align-items:center;padding:8px 2px;font-size:1.1rem} .kanne svg{width:64px;max-width:100%;height:auto} .kanne[aria-pressed=true]{border-color:var(--lampe);box-shadow:inset 0 0 0 2px var(--lampe)} .kanne.weg{opacity:.35}
+  .tanks{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px} .tank{background:#26404d;border:2px solid #60757e;border-radius:18px 18px 8px 8px;padding:12px} .tank p{margin:4px 0 10px;min-height:3.6em} .tank div{display:flex;gap:8px} .tank button{flex:1;min-height:64px;padding:4px;border-style:dashed} .tank button.voll{border-style:solid;font-weight:700}
+  .k-ring{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:center} .k-ring>svg{width:100%;height:auto;max-height:72vh} .k-ring g.f{cursor:pointer}
+  .dreh{width:100%;border-collapse:collapse} .dreh td{padding:7px 8px;border-bottom:1px solid var(--rand)} .dreh tr.jetzt td{background:var(--stein)} .dreh .bu{font-size:1.5rem;font-weight:700;color:var(--lampe);text-align:center;width:56px}
+  .schloss{text-align:center} .s-buegel{width:120px;display:block;margin:0 auto -4px;transition:transform .4s;transform-origin:92px 60px} .s-koerper{background:linear-gradient(160deg,#c99a3f,#8a6420);border-radius:14px;padding:12px;color:#2b1d00} .s-reihe{display:flex;justify-content:center;gap:10px;margin-bottom:12px} .s-rad{display:flex;flex-direction:column;gap:5px} .s-rad button{background:#6d4d15;border-color:#543a0d;color:#fff;padding:0;width:62px} .s-zahl{display:block;background:#1b1408;color:#ffe7b0;border-radius:6px;font:700 2.1rem/1.35 "Segoe UI",system-ui,sans-serif} .s-koerper .haupt{width:100%;padding:8px 4px;background:#1b1408;color:#ffe7b0;border-color:#1b1408} .s-melde{min-height:3em;margin:8px 0 0}
+  .schloss.offen .s-buegel{transform:translateY(-14px) rotate(16deg)} .ruettel .s-koerper{animation:rt .35s}
+  @keyframes rt{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .strahl{animation:st 5s ease-in-out infinite alternate;transform-origin:370px 104px} @keyframes st{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+  .nebel{animation:nb 18s ease-in-out infinite alternate} @keyframes nb{to{transform:translateX(40px)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  #hilfe{margin-top:18px;background:var(--stein);border-left:5px solid var(--lampe);padding:12px 16px} #hilfe p{margin:0 0 6px} #hilfe p:last-child{margin:0}
+  .fuss{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  @media (max-width:1000px){.raetsel{grid-template-columns:repeat(2,minmax(0,1fr))}.raetsel>.schloss{grid-column:1/-1;width:200px;margin:0 auto;order:9}}
+  @media (max-width:760px){.zwei,.k-ring,.raetsel{grid-template-columns:minmax(0,1fr)}.zwei>svg{max-height:46vh}.tanks{grid-template-columns:minmax(0,1fr)}.tank p{min-height:0}.kannen{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .heim{display:inline-flex;align-items:center;min-height:42px;font-weight:700;text-decoration:none} .heim:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="kopf" hidden><a class="heim" href="index.html">‹ Claasmath</a><h1>Licht im Nebel <span id="sterne"></span></h1><div id="codes" aria-label="Gefundene Codes"></div><span id="zeit"></span><button id="bHilfe">Hilfe</button><button id="bTurm">Zum Turm</button><button id="bVoll">Vollbild</button></div>
+<main id="feld"></main>
+<script src="escape.js"></script>
+<script src="turm.js"></script>
+<script>
+"use strict";
+// ================= Daten: drei Schwierigkeiten, überall dieselben vier Codes =================
+const P7=["#####","....#","...#.","..#..","..#..",".#...",".#..."], P2=[".###.","#...#","....#","...#.","..#..",".#...","#####"];
+const DATEN={
+ 1:{boden:[["Färbt alle Teiler von 24.",n=>24%n===0,26],["Färbt alle Vielfachen von 5.",n=>n%5===0,70]],
+    seil:[["8/12","3/12","10/12","7/12"],["6/8","1 4/8","5/8","10/8"]], treppe:["1/2","1/3"],
+    kannen:[{9:"1/2",2:"1/8",7:"3/4",5:"8/8"},{8:"1/4",4:"1/2",1:"3/8",6:"3/4"}], tank:["3/4","5/8","3/8"], ersterDreh:"10/24", gekuerzt:true,
+    tipps:[["Ein Teiler passt ohne Rest in die Zahl. Teiler von 10 sind 1, 2, 5 und 10.","Teiler findet ihr in Paaren: 1 · 24, 2 · 12, 3 · 8 … Vielfache von 5 enden auf 0 oder 5."],
+      ["Der Nenner sagt euch, in wie viele Teile ein Ganzes geteilt ist. Zählt die Striche von 0 bis 1.","Der Zähler sagt euch, wie viele Striche ihr ab 0 geht. Bei {8/12} sind es 8 Striche."],
+      ["Kürzt jeden Bruch so weit wie möglich. Kommt der gesuchte Bruch heraus? Dann trägt euch die Stufe.","{1/2}: Der Nenner ist doppelt so groß wie der Zähler. {1/3}: Der Nenner ist dreimal so groß."],
+      ["Macht die Brüche zuerst gleichnamig. Hier passt immer der Nenner 8.","Tank 1: {1/2} + {1/4} = {2/4} + {1/4} = {3/4}. Das sind die Kannen 9 und 8."]]},
+ 2:{boden:[["Färbt alle Teiler von 48.",n=>48%n===0,48,[48,12,6,3,24,36,10,32,9,16,20,7,5,4,18,14,30,8,27,22,11,28,2,15,9,21,12,40,25,10,13,1,44,5,36]],["Färbt alle Vielfachen von 6.",n=>n%6===0,90,[20,12,48,90,32,54,16,26,44,18,28,34,15,50,72,46,8,62,30,56,40,21,66,58,27,74,6,38,52,70,24,78,42,84,60]]],
+    seil:[["4/6","1/4","5/6","7/12"],["3/4","1 1/2","5/8","5/4"]], treppe:["2/3","3/4"],
+    felder:["3/5 10/15 4/5 9/12 5/6 6/8 18/27 14/21 8/12 10/12 12/15 3/4 16/20 40/60 9/15 15/20 16/24 20/30 12/18 8/10 18/24 6/9 20/25 14/20 16/18 5/6 4/6 10/14 12/16 6/10","5/8 10/15 16/20 8/10 18/24 2/3 4/5 12/18 36/48 27/36 14/20 9/12 75/100 30/40 9/15 12/15 15/20 4/6 10/16 15/18 8/12 24/32 12/16 20/30 18/30 5/6 16/24 21/28 6/8 24/30"],
+    kannen:[{9:"1/2",2:"1/4",7:"2/3",5:"5/6"},{8:"1/3",4:"5/8",1:"5/12",6:"1/2"}], tank:["5/6","7/8","1/4"], ersterDreh:"5/12",
+    tipps:[["Ein Teiler passt ohne Rest in die Zahl. Teiler von 20 sind 1, 2, 4, 5, 10 und 20.","Teiler von 48 findet ihr in Paaren: 1 · 48, 2 · 24, 3 · 16 … Vielfache von 6 ab 60: 60, 66, 72 …"],
+      ["Zählt zuerst: In wie viele gleiche Teile ist ein Ganzes geteilt? Erweitert oder kürzt den Bruch auf diesen Nenner.","Seil A: {4/6} = {8/12}, also der 8. Strich nach der 0. Seil B: {3/4} = {6/8}, also der 6. Strich."],
+      ["Kürzt jeden Nachbar-Bruch so weit wie möglich. Kommt euer Bruch heraus? Dann trägt euch die Stufe.","Treppe A beginnt mit {4/6}, {6/9} und {16/24}. Treppe B beginnt mit {6/8}, {21/28} und {12/16}."],
+      ["Macht die Brüche zuerst gleichnamig. Für Halbe, Drittel, Viertel und Sechstel passt der Nenner 12.","Tank 1: {1/2} + {1/3} = {3/6} + {2/6} = {5/6}. Das sind die Kannen 9 und 8."]]},
+ 3:{boden:[["Färbt alle Teiler von 72.",n=>72%n===0,72],["Färbt alle Vielfachen von 7.",n=>n%7===0,140]],
+    seil:[["10/15","6/24","25/30","14/24"],["15/20","1 8/16","20/32","20/16"]], treppe:["5/6","3/8"],
+    kannen:[{9:"3/4",2:"2/5",7:"11/12",5:"5/6"},{8:"2/3",4:"7/10",1:"1/6",6:"3/5"}], tank:["1 5/12","1 1/10","3/4"], ersterDreh:"35/84",
+    tipps:[["Teiler findet ihr in Paaren: 1 · 72, 2 · 36 …","Teiler von 72: 1 · 72, 2 · 36, 3 · 24, 4 · 18, 6 · 12, 8 · 9. Vielfache von 7 ab 70: 70, 77, 84 …"],
+      ["Kürzt zuerst. Erweitert dann auf den Nenner des Seils.","Seil A: {10/15} = {2/3} = {8/12}. Seil B: {15/20} = {3/4} = {6/8}."],
+      ["Kürzt jeden Nachbar-Bruch so weit wie möglich.","{5/6} erweitert: {10/12}, {15/18}, {20/24} … {3/8} erweitert: {6/16}, {9/24}, {12/32} …"],
+      ["Sucht für jeden Tank zuerst einen gemeinsamen Nenner. Schaut auf die Nenner im Ergebnis.","Tank 1: {3/4} + {2/3} = {9/12} + {8/12} = {17/12}. Das sind die Kannen 9 und 8."]]},
+};
+const STOCK=[["Der Steinboden","Im Boden sind zwei Ziffern versteckt. Färbt die richtigen Steine, dann seht ihr sie."],
+ ["Das Seil mit den Buchstaben","Hängt jeden Bruch an die richtige Stelle am Seil. Die Buchstaben ergeben auf jeder Seite eine Zahl als Wort."],
+ ["Die Treppe im Dunkeln","Betretet unten eine Stufe und steigt nach oben. Nur Brüche, die gleich groß sind, tragen euch. Geht nie schräg."],
+ ["Öl für die Lampe","In jeden Tank gehören eine Kanne von Seite A und eine von Seite B. Zwei Kannen bleiben übrig: Ihre Nummern sind der Code, erst A, dann B."],
+ ["Der Lichtring","Fangt bei 0 an und geht immer von dort weiter, wo ihr gerade steht. Tippt nach jeder Drehung auf die neue Stelle."]];
+const ZIEL=[127382, 126995, 126862, 127124], ZWORTP=805539;   // Prüfzahlen von Codes und Codewort
+const SEILE=[{n:12,b:"SMOIANTRVUELDHFB"},{n:8,b:"MENISHAURLTZCDO"}];
+const TUEREN=["53819","27496"];
+// Weg der Treppen: [Reihe von unten, Spalte]
+const WEGE=[[[0,1],[1,1],[2,1],[2,2],[2,3],[3,3],[4,3],[4,2],[4,1],[5,1]],[[0,3],[0,2],[1,2],[1,1],[2,1],[3,1],[3,2],[3,3],[4,3],[4,4],[5,4]]];
+const RING="SAKMDOBRGPNLTFIZCWHUEVJQ";
+
+function bodenZahlen(d,muster,saat){
+  if(d[3]) return d[3];
+  const r=zufall(saat), gut=[],schlecht=[]; for(let n=1;n<=d[2];n++) (d[1](n)?gut:schlecht).push(n);
+  const zieh=(l)=>{ let t=[...l]; return ()=>{ if(!t.length) t=[...l]; return t.splice(Math.floor(r()*t.length),1)[0]; }; }, g=zieh(gut), s=zieh(schlecht);
+  return muster.join("").split("").map(c=>c==="#"?g():s());
+}
+function treppenFelder(d,i){   // 6 Reihen, oben zuerst
+  if(d.felder) return d.felder[i].split(" ");
+  const [z,n]=wert(d.treppe[i]), r=zufall(41+i*7+n), f=Array(30), faktor=[2,3,4,5,6,7,8,9,10,11,12].sort(()=>r()-.5);
+  WEGE[i].forEach(([a,b],k)=>f[(5-a)*5+b]=`${z*faktor[k]}/${n*faktor[k]}`);
+  for(let k=0;k<30;k++) while(!f[k]){ const m=2+Math.floor(r()*7), t=`${z*m+(r()<.5?1:-1)*(1+Math.floor(r()*2))}/${n*m}`; if(parseInt(t)>0&&!gleich(t,d.treppe[i])&&!f.includes(t)) f[k]=t; }
+  return f;
+}
+</script>
+<script>
+"use strict";
+// ================= Spiel =================
+let S={stufe:2,zeit:45,stock:0,codes:[],beginn:0,tipps:[0,0,0,0,0],dreh:"",ende:0}, sicht="start";
+const MERK="escape-licht-im-nebel";
+const sichern=()=>{ try{ localStorage.setItem(MERK,JSON.stringify(S)); }catch(e){} };
+const D=()=>DATEN[S.stufe], feld=$("feld");
+const uhr=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+function kopf(){
+  $("kopf").hidden=sicht==="start"; $("sterne").textContent="★".repeat(S.stufe);
+  $("codes").replaceChildren(...[0,1,2,3].map(i=>el("span",{class:S.codes[i]?"da":""},S.codes[i]||"– –")));
+  $("bHilfe").hidden=sicht!=="raum"; $("bTurm").hidden=sicht==="turm"||sicht==="ende"; zeitZeigen();
+}
+function zeitZeigen(){
+  if(sicht==="start") return; const s=((S.ende||Date.now())-S.beginn)/1000;
+  $("zeit").textContent=!S.zeit?"":S.zeit*60-s>0?uhr(S.zeit*60-s):"Die Fähre wartet noch auf euch!";
+}
+setInterval(zeitZeigen,1000);
+$("bTurm").onclick=()=>turm(); $("bHilfe").onclick=()=>{ if(S.tipps[S.stock]<(S.stock<4?D().tipps[S.stock]:RINGTIPP).length) S.tipps[S.stock]++; sichern(); hilfe(); $("hilfe").scrollIntoView({block:"nearest"}); };
+$("bVoll").onclick=()=>{ const d=document; if(d.fullscreenElement) d.exitFullscreen(); else if(d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(()=>{}); };
+if(!document.documentElement.requestFullscreen) $("bVoll").remove();
+const RINGTIPP=["Der Ring hat 24 gleiche Teile. Erweitert jeden gekürzten Bruch auf den Nenner 24. Beispiel: {1/6} = {4/24}, das sind 4 Striche.","Drehung 1 landet bei N. Drehung 2: {27/72} = {3/8} = {9/24}. Geht von N aus 9 Striche nach rechts."];
+function hilfe(){
+  const l=S.stock<4?D().tipps[S.stock]:RINGTIPP, n=S.tipps[S.stock], h=$("hilfe"); if(!h) return;
+  h.hidden=!n; h.replaceChildren(...l.slice(0,n).map((t,i)=>el("p",{},el("b",{},`Hilfe ${i+1}: `),...text(t)))); $("bHilfe").disabled=n>=l.length;
+}
+function start(){
+  sicht="start"; let alt=null; try{ alt=JSON.parse(localStorage.getItem(MERK)); }catch(e){}
+  const wahl=(titel,liste,k)=>{ const f=el("fieldset",{class:"wahl"},el("legend",{},titel)), d=el("div"); for(const [w,l,z] of liste) d.append(el("button",{"aria-pressed":String(S[k]===w),onclick:e=>{ S[k]=w; for(const b of d.children) b.setAttribute("aria-pressed","false"); e.currentTarget.setAttribute("aria-pressed","true"); }},l,z?el("small",{},z):null)); f.append(d); return f; };
+  feld.replaceChildren(el("div",{class:"zwei"},svg(turmBild({})),el("div",{class:"erz"},el("a",{class:"heim",href:"index.html"},"‹ Claasmath"),el("h2",{},"Licht im Nebel"),
+    el("p",{},"Dichter Nebel liegt über der Insel Sturmnase. Bald kommt die Fähre. Doch das Licht im Leuchtturm ist aus! Ohne Licht fährt das Schiff auf die Felsen."),
+    el("p",{},"Wanda Welle kümmert sich sonst um den Turm. Heute sitzt sie selbst auf der Fähre. Vier Schlösser versperren den Weg nach oben. Dort schaltet ein Codewort das Licht ein: der Name von Wandas Katze."),
+    el("p",{},"Spielt zu zweit oder in zwei Teams. Ein Teil löst Seite A, der andere Seite B. Nur gemeinsam geht das Schloss auf."),
+    wahl("Wie schwer?",[[1,"★","leichter"],[2,"★★","mittel"],[3,"★★★","knifflig"]],"stufe"),wahl("Wie viel Zeit?",[[30,"30 Minuten"],[45,"45 Minuten"],[0,"ohne Uhr"]],"zeit"),
+    el("div",{class:"fuss"},el("button",{class:"haupt",onclick:()=>{ S={stufe:S.stufe,zeit:S.zeit,stock:0,codes:[],beginn:Date.now(),tipps:[0,0,0,0,0],dreh:"",ende:0}; sichern(); turm(); }},"Turm betreten"),
+      alt&&alt.beginn&&!alt.ende?el("button",{onclick:()=>{ S=alt; turm(); }},`Weiterspielen (${"★".repeat(alt.stufe)}, Stockwerk ${alt.stock+1})`):null))));
+  kopf();
+}
+const SPRUCH=["Die Tür unten steht offen. Drinnen ist es stockdunkel.","Ein Fenster leuchtet! Über euch hängt ein altes Seil.","Weiter oben knarrt eine Treppe.","Es riecht nach Lampenöl.","Alle vier Schlösser sind offen. Jetzt fehlt nur noch das Licht!"];
+function turm(){
+  sicht="turm"; const l=el("ol",{class:"stock"});
+  STOCK.forEach(([t],i)=>l.append(el("li",{},el("button",{class:i<S.stock?"auf":i===S.stock?"jetzt":"",disabled:i>S.stock,onclick:()=>raum()},el("span",{},i<4?`Stockwerk ${i+1}: ${t}`:`Ganz oben: ${t}`),el("span",{},i<S.stock?`offen, Code ${S.codes[i]}`:i===S.stock?"hier geht es weiter":"verschlossen")))));
+  [...l.querySelectorAll("button")].forEach((b,i)=>{ if(i<S.stock) b.disabled=true; });
+  feld.replaceChildren(el("div",{class:"zwei"},svg(turmBild({offen:S.stock})),el("div",{class:"erz"},el("h2",{},"Der Leuchtturm"),el("p",{},SPRUCH[S.stock]),l,el("button",{class:"haupt",onclick:raum},S.stock<4?`Stockwerk ${S.stock+1} betreten`:"Ganz nach oben"))));
+  kopf(); scrollTo(0,0);
+}
+function raum(){
+  sicht="raum"; const i=S.stock, r=[boden,seil,treppe,oel,ring][i]();
+  feld.replaceChildren(el("div",{class:"raumkopf"},el("h2",{},STOCK[i][0]),el("p",{},STOCK[i][1])),r,el("div",{id:"hilfe",hidden:true})); hilfe(); kopf(); scrollTo(0,0);
+}
+const seite=(i,...k)=>el("section",{class:"seite "+"ab"[i]},el("h3",{},"Seite "+"AB"[i]),...k);
+const zu=()=>schloss(ZIEL[S.stock],c=>{ S.codes[S.stock]=c; S.stock++; sichern(); turm(); });
+const doppelt=f=>el("div",{class:"raetsel"},f(0),f(1),zu());
+
+function boden(){ return doppelt(i=>{
+  const d=D().boden[i], g=el("div",{class:"gitter"});
+  for(const n of bodenZahlen(d,[P7,P2][i],17+i*5+S.stufe)) g.append(el("button",{"aria-pressed":"false",onclick:e=>{ const b=e.currentTarget; b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true")); }},String(n)));
+  return seite(i,el("p",{class:"regel"},d[0]),g);
+}); }
+function seil(){ return doppelt(i=>{
+  const s=SEILE[i], br4=D().seil[i], gesetzt=[null,null,null,null]; let akt=0;
+  const m=el("div",{class:"marken"}), ns=s.b.length, x=k=>22+k*(556/(ns-1));
+  let z=`<svg class="seil" viewBox="0 0 600 170"><path d="M4 58Q300 70 596 58" fill="none" stroke="#a7834f" stroke-width="13"/><path d="M4 58Q300 70 596 58" fill="none" stroke="#6f5228" stroke-width="13" stroke-dasharray="3 9"/>`;
+  [...s.b].forEach((b,k)=>{ const ganz=k%s.n===0; z+=`<g data-k="${k}" tabindex="0" role="button" aria-label="Strich ${k}, Buchstabe ${b}"><rect x="${x(k)-17}" y="8" width="34" height="156" rx="5" fill="transparent"/><path d="M${x(k)} ${ganz?34:46}V${ganz?92:82}" stroke="#dfe9ea" stroke-width="${ganz?5:2.5}"/>${ganz?`<text x="${x(k)}" y="28" text-anchor="middle" font-size="25" font-weight="700" fill="#dfe9ea">${k/s.n}</text>`:""}<circle class="kn" cx="${x(k)}" cy="64" r="11" fill="#ffc857" stroke="#2b1d00" stroke-width="2" visibility="hidden"/><text x="${x(k)}" y="122" text-anchor="middle" font-size="25" font-weight="700" fill="#dfe9ea">${b}</text></g>`; });
+  const bild=svg(z+"</svg>");
+  const zeig=()=>{ m.replaceChildren(...br4.map((b,k)=>el("button",{"aria-pressed":String(k===akt),onclick:()=>{ akt=k; zeig(); }},br(b),el("i",{},gesetzt[k]===null?"?":s.b[gesetzt[k]])))); bild.querySelectorAll("g").forEach(g=>g.querySelector(".kn").setAttribute("visibility",gesetzt.includes(+g.dataset.k)?"visible":"hidden")); };
+  bild.querySelectorAll("g").forEach(g=>{ const f=()=>{ gesetzt[akt]=+g.dataset.k; const n=gesetzt.indexOf(null); if(n>=0) akt=n; zeig(); }; g.onclick=f; g.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); f(); } }; });
+  zeig(); return seite(i,el("p",{},"Wählt einen Bruch und tippt auf seine Stelle am Seil."),m,bild);
+}); }
+function treppe(){ return doppelt(i=>{
+  const ziel=D().treppe[i], f=treppenFelder(D(),i), g=el("div",{class:"gitter treppe"}), melde=el("p",{role:"status"}); let weg=[], sperre=false;
+  const tuer=[0,1,2,3,4].map(k=>el("div",{class:"tuer"},"Tür "+"ABCDE"[k])), sag=()=>{ melde.textContent="Tippt unten auf die erste Stufe."; }; g.append(...tuer);
+  const b=f.map((t,k)=>el("button",{onclick:()=>{
+    if(sperre||weg.includes(k)) return; const l=weg[weg.length-1], r=Math.floor(k/5), s=k%5;
+    if(l===undefined?r!==5:Math.abs(Math.floor(l/5)-r)+Math.abs(l%5-s)!==1){ melde.textContent=l===undefined?"Fangt in der untersten Reihe an.":"Diese Stufe ist zu weit weg."; return; }
+    weg.push(k); b[k].classList.add("steht");
+    if(!gleich(t,ziel)){ sperre=true; g.classList.add("faellt"); melde.textContent="Knacks! Diese Stufe trägt euch nicht. Zurück nach unten."; setTimeout(()=>{ weg.forEach(w=>b[w].classList.remove("steht")); weg=[]; sperre=false; g.classList.remove("faellt"); },1400); return; }
+    melde.textContent="Die Stufe hält."; if(r===0){ sperre=true; tuer[s].classList.add("auf"); tuer[s].append(el("b",{},TUEREN[i][s])); melde.textContent=`Tür ${"ABCDE"[s]} geht auf. Eure Ziffer ist ${TUEREN[i][s]}.`; }
+  }},br(t))); g.append(...b); sag();
+  return seite(i,el("p",{class:"regel"},"Diese Stufen tragen euch: genauso groß wie ",br(ziel)),g,melde);
+}); }
+function oel(){
+  const k=D().kannen, wo={}; let hand=null; const box=el("div",{class:"raetsel"}), voll=[[],[],[]];
+  const kanne=(i,n)=>{ const [a,b]=wert(k[i][n]), h=66*a/b, weg=wo[i+"-"+n]!=null;
+    return el("button",{class:"kanne"+(weg?" weg":""),"aria-pressed":String(!!hand&&hand[0]===i&&hand[1]===n),"aria-label":`Kanne ${n}, ${a} durch ${b} Liter`,onclick:()=>{ if(weg){ const t=wo[i+"-"+n]; voll[t][i]=null; delete wo[i+"-"+n]; hand=null; } else hand=hand&&hand[0]===i&&hand[1]===n?null:[i,n]; zeig(); }},
+      el("b",{},"Nr. "+n),svg(`<svg viewBox="0 0 80 100" aria-hidden="true"><path d="M62 34q16 2 14 24t-16 22" fill="none" stroke="#9fb4bb" stroke-width="5"/><rect x="14" y="${90-h}" width="48" height="${h}" fill="#d99a2b"/><path d="M14 ${90-h}h48" stroke="#ffd98a" stroke-width="2"/><path d="M26 6h24v10q12 5 12 16v52q0 7-7 7H21q-7 0-7-7V32q0-11 12-16z" fill="none" stroke="#c9d9dd" stroke-width="3"/><path d="M14 40h8M14 57h8M14 73h8" stroke="#c9d9dd" stroke-width="2"/></svg>`),el("span",{},br(k[i][n])," l")); };
+  const regel=t=>{ const w=br(D().tank[t]); return t<2?["Beide Kannen enthalten zusammen genau ",w," Liter."]:["In der Kanne von Seite A ist genau ",w," Liter mehr als in der von Seite B."]; };
+  const schl=zu();
+  function zeig(){
+    box.replaceChildren(...[0,1].map(i=>seite(i,el("p",{},"Tippt eine Kanne an und dann einen Tank."),el("div",{class:"kannen"},...Object.keys(k[i]).map(Number).sort((a,b)=>a-b).map(n=>kanne(i,n))))),schl,
+      el("div",{class:"tanks"},...[0,1,2].map(t=>el("div",{class:"tank"},el("b",{},"Tank "+(t+1)),el("p",{},...regel(t)),el("div",{},...[0,1].map(i=>el("button",{class:voll[t][i]?"voll":"",onclick:()=>{
+        if(hand&&hand[0]===i){ if(voll[t][i]) delete wo[i+"-"+voll[t][i]]; voll[t][i]=hand[1]; wo[i+"-"+hand[1]]=t; hand=null; } else if(voll[t][i]){ delete wo[i+"-"+voll[t][i]]; voll[t][i]=null; } zeig();
+      }},voll[t][i]?["Nr. "+voll[t][i]+" ",br(k[i][voll[t][i]])]:`Kanne ${"AB"[i]}`)))))));
+  }
+  zeig(); return box;
+}
+function ring(){
+  const Z=[["rechts +",D().ersterDreh,"5/12"],["rechts +","27/"+S.codes[0],"3/8"],["links −","30/"+S.codes[1],"5/8"],["rechts +","24/"+S.codes[2],"2/3"],["links −","21/"+S.codes[3],"3/8"]];
+  let orte=[]; const c=300, p=(k,r)=>{ const w=(k*15-90)*Math.PI/180; return [(c+r*Math.cos(w)).toFixed(1),(c+r*Math.sin(w)).toFixed(1)]; };
+  let z=`<svg viewBox="0 0 600 600" role="group" aria-label="Lichtring mit 24 Buchstaben"><circle cx="300" cy="300" r="292" fill="#2a3f49" stroke="#8a6420" stroke-width="10"/><circle cx="300" cy="300" r="206" fill="#0a151c" stroke="#8a6420" stroke-width="5"/><g id="zeiger"><path d="M300 300L278 100Q300 92 322 100Z" fill="#ffd98a" opacity=".85"/></g><circle cx="300" cy="300" r="34" fill="#c99a3f" stroke="#543a0d" stroke-width="5"/>`;
+  [...RING].forEach((b,k)=>{ const [x,y]=p(k,248),[x1,y1]=p(k,206),[x2,y2]=p(k,222),[x3,y3]=p(k,180); z+=`<g class="f" data-k="${k}" tabindex="0" role="button" aria-label="Strich ${k}, Buchstabe ${b}"><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#ffc857" stroke-width="${k%6?3:6}"/><circle cx="${x}" cy="${y}" r="24" fill="#1d3644"/><text x="${x}" y="${+y+10}" text-anchor="middle" font-size="29" font-weight="700" fill="#dfe9ea">${b}</text>${k===0?`<text x="${x3}" y="${+y3+8}" text-anchor="middle" font-size="26" font-weight="700" fill="#ffc857">0</text>`:""}</g>`; });
+  const bild=svg(z+"</svg>"), tab=el("table",{class:"dreh"}), melde=el("p",{role:"status"});
+  const zeig=()=>{
+    const o=orte.length?orte[orte.length-1]:0; bild.querySelector("#zeiger").setAttribute("transform",`rotate(${o*15} 300 300)`);
+    bild.querySelectorAll(".f circle").forEach((k,i)=>k.setAttribute("fill",orte.length&&i===o?"#8a6420":"#1d3644"));
+    tab.replaceChildren(el("tbody",{},...Z.map(([r,b,g],i)=>el("tr",{class:i===orte.length?"jetzt":""},el("td",{},String(i+1)),el("td",{},r),el("td",{},br(b),D().gekuerzt?[" = ",br(g)]:null),el("td",{class:"bu"},orte[i]==null?"?":RING[orte[i]])))));
+  };
+  bild.querySelectorAll(".f").forEach(g=>{ const f=()=>{ if(orte.length<5){ orte.push(+g.dataset.k); melde.textContent=""; zeig(); } }; g.onclick=f; g.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); f(); } }; });
+  zeig();
+  return el("div",{class:"k-ring"},bild,el("div",{},el("p",{},"In vier Brüchen stecken eure Codes. ",D().gekuerzt?"":"Kürzt zuerst so weit wie möglich. ","Ein ganzer Kreis ist 1."),tab,melde,el("div",{class:"fuss"},
+    el("button",{class:"haupt",onclick:()=>{ const w=orte.map(o=>RING[o]).join(""); if(w.length<5){ melde.textContent="Es fehlen noch Buchstaben."; return; } if(pruef(w)===ZWORTP){ S.ende=Date.now(); S.dreh=w; sichern(); ende(); } else melde.textContent="Es bleibt dunkel. Geht die Drehungen noch einmal durch."; }},"Licht einschalten"),
+    el("button",{onclick:()=>{ orte.pop(); melde.textContent=""; zeig(); }},"Eine Drehung zurück"),el("button",{onclick:()=>{ orte=[]; melde.textContent=""; zeig(); }},"Von vorn"))));
+}
+function ende(){
+  sicht="ende"; const s=(S.ende-S.beginn)/1000, t=S.tipps.reduce((a,b)=>a+b,0);
+  feld.replaceChildren(el("div",{class:"zwei"},svg(turmBild({offen:4,licht:true})),el("div",{class:"erz"},el("h2",{},"Das Licht brennt!"),
+    el("p",{},"Der Strahl schneidet durch den Nebel. Die Fähre dreht ab und fährt sicher in den Hafen. An Deck winkt Wanda Welle. Und oben auf der Treppe miaut ihre Katze "+S.dreh[0]+S.dreh.slice(1).toLowerCase()+"."),
+    el("p",{},el("b",{},`Eure Zeit: ${uhr(s)} Minuten. `),t?`Benutzte Hilfen: ${t}.`:"Ihr habt keine Hilfe gebraucht."),
+    el("div",{class:"fuss"},S.stufe<3?el("button",{class:"haupt",onclick:()=>{ S.stufe++; start(); }},"Schwerer spielen: "+"★".repeat(S.stufe+1)):null,el("button",{onclick:start},"Zum Anfang"),el("a",{href:"index.html"},"Zu Claasmath")))));
+  kopf(); scrollTo(0,0);
+}
+start();
+</script>
+</body>
+</html>

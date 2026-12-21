@@ -1,0 +1,44 @@
+/* Gemeinsames Aussehen der Escape-Rooms mit rahmen.js. Farben je Raum über die Variablen im Raum selbst. */
+  #kopf{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 18px;background:var(--tief);border-bottom:1px solid var(--rand)}
+  #kopf h1{font-size:1.25rem;margin-right:auto} #kopf button{padding:5px 13px;min-height:42px;font-size:16px}
+  #codes{display:flex;gap:6px} #codes span{min-width:44px;text-align:center;border:1px solid var(--rand);border-radius:6px;padding:4px 6px;font-weight:700;color:var(--grau);font-variant-numeric:tabular-nums} #codes span.da{background:var(--lampe);color:#2b1d00;border-color:var(--lampe)}
+  #zeit{font-variant-numeric:tabular-nums;font-weight:700;min-width:5ch}
+  main{max-width:1240px;margin:0 auto;padding:22px 18px 40px}
+  .zwei{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:30px;align-items:center}
+  .zwei>svg{width:100%;height:auto;max-height:calc(100vh - 130px);border-radius:12px;display:block}
+  .erz h2{font-size:clamp(2rem,4.4vw,3.2rem)} .erz p{max-width:52ch}
+  .wahl{border:0;padding:0;margin:18px 0} .wahl legend{padding:0;margin-bottom:6px;color:var(--grau)} .wahl div{display:flex;flex-wrap:wrap;gap:8px}
+  .wahl button[aria-pressed=true]{border-color:var(--lampe);box-shadow:inset 0 0 0 2px var(--lampe)} .wahl small{display:block;color:var(--grau);font-size:14px}
+  .stock{list-style:none;margin:18px 0;padding:0;display:flex;flex-direction:column-reverse;gap:8px} .stock button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:12px} .stock .jetzt{border-color:var(--lampe);color:var(--lampe);font-weight:700} .stock .auf{color:var(--gruen)}
+  .raumkopf{margin-bottom:16px} .raumkopf h2{font-size:clamp(1.7rem,3.4vw,2.4rem)} .raumkopf p{margin:6px 0 0;max-width:70ch}
+  .raetsel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 200px;gap:18px;align-items:start}
+  .raetsel.eins{grid-template-columns:minmax(0,1fr)}
+  .seite{background:var(--tief);border:1px solid var(--rand);border-top:5px solid var(--f);border-radius:12px;padding:14px;min-width:0} .seite.a{--f:var(--a)} .seite.b{--f:var(--b)}
+  .seite h3{font-size:1.15rem;color:var(--f);font-family:inherit;margin-bottom:6px} .seite p{margin:0 0 10px}
+  .regel{font-weight:700;font-size:1.1rem}
+  .gitter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px} .gitter button{padding:0;min-height:50px;font-size:1.05rem;border-radius:5px;font-variant-numeric:tabular-nums;background:#54636a;border-color:#2a3a42;color:#fff}
+  .gitter button[aria-pressed=true]{background:var(--lampe);color:#2b1d00;font-weight:700}
+  .treppe button{min-height:58px;background:#46565d} .treppe button.steht{background:var(--lampe);color:#2b1d00} .treppe.faellt button.steht{background:var(--rot)}
+  .tuer{min-height:62px;border:2px solid #7a5a35;border-radius:26px 26px 0 0;background:#4a3319;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:15px} .tuer.auf{background:#ffd98a;color:#2b1d00} .tuer b{font-size:1.5rem}
+  .marken{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px} .marken button{min-width:72px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 8px} .marken button[aria-pressed=true]{border-color:var(--lampe);box-shadow:inset 0 0 0 2px var(--lampe)} .marken i{font-style:normal;font-weight:700;color:var(--lampe);min-height:1.4em;font-size:1.2rem}
+  .seil{width:100%;height:auto;display:block;touch-action:manipulation} .seil g{cursor:pointer} .seil g:focus-visible rect{stroke:var(--lampe);stroke-width:2}
+  .kannen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px} .kanne{display:flex;flex-direction:column;align-items:center;padding:8px 2px;font-size:1.1rem} .kanne svg{width:64px;max-width:100%;height:auto} .kanne[aria-pressed=true]{border-color:var(--lampe);box-shadow:inset 0 0 0 2px var(--lampe)} .kanne.weg{opacity:.35}
+  .tanks{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px} .tank{background:#26404d;border:2px solid #60757e;border-radius:18px 18px 8px 8px;padding:12px} .tank p{margin:4px 0 10px;min-height:3.6em} .tank div{display:flex;gap:8px} .tank button{flex:1;min-height:64px;padding:4px;border-style:dashed} .tank button.voll{border-style:solid;font-weight:700}
+  .k-ring{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:center} .k-ring>svg{width:100%;height:auto;max-height:72vh} .k-ring g.f{cursor:pointer}
+  .dreh{width:100%;border-collapse:collapse} .dreh td{padding:7px 8px;border-bottom:1px solid var(--rand)} .dreh tr.jetzt td{background:var(--stein)} .dreh .bu{font-size:1.5rem;font-weight:700;color:var(--lampe);text-align:center;width:56px}
+  .schloss{text-align:center} .s-buegel{width:120px;display:block;margin:0 auto -4px;transition:transform .4s;transform-origin:92px 60px} .s-koerper{background:linear-gradient(160deg,#c99a3f,#8a6420);border-radius:14px;padding:12px;color:#2b1d00} .s-reihe{display:flex;justify-content:center;gap:10px;margin-bottom:12px} .s-rad{display:flex;flex-direction:column;gap:5px} .s-rad button{background:#6d4d15;border-color:#543a0d;color:#fff;padding:0;width:62px} .s-zahl{display:block;background:#1b1408;color:#ffe7b0;border-radius:6px;font:700 2.1rem/1.35 "Segoe UI",system-ui,sans-serif} .s-koerper .haupt{width:100%;padding:8px 4px;background:#1b1408;color:#ffe7b0;border-color:#1b1408} .s-melde{min-height:3em;margin:8px 0 0}
+  .schloss.offen .s-buegel{transform:translateY(-14px) rotate(16deg)} .ruettel .s-koerper{animation:rt .35s}
+  @keyframes rt{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .strahl{animation:st 5s ease-in-out infinite alternate;transform-origin:370px 104px} @keyframes st{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+  .nebel{animation:nb 18s ease-in-out infinite alternate} @keyframes nb{to{transform:translateX(40px)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  #hilfe{margin-top:18px;background:var(--stein);border-left:5px solid var(--lampe);padding:12px 16px} #hilfe p{margin:0 0 6px} #hilfe p:last-child{margin:0}
+  .fuss{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  @media (max-width:1000px){.raetsel{grid-template-columns:repeat(2,minmax(0,1fr))}.raetsel>.schloss{grid-column:1/-1;width:200px;margin:0 auto;order:9}}
+  @media (max-width:760px){.zwei,.k-ring,.raetsel{grid-template-columns:minmax(0,1fr)}.zwei>svg{max-height:46vh}.tanks{grid-template-columns:minmax(0,1fr)}.tank p{min-height:0}.kannen{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .brett{display:block;width:100%;height:auto;background:#efe4c8;border-radius:8px;user-select:none;-webkit-user-select:none}
+  .brett text{font-family:"Segoe UI",system-ui,sans-serif;font-weight:700;pointer-events:none}
+  .geo{cursor:grab;touch-action:none} .geo:focus-visible{outline:none} .geo:focus-visible>path:first-child{stroke:#a3271c;stroke-width:4}
+  .werk{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0} .werk button{padding:6px 12px;font-size:16px} .werk button[aria-pressed=true]{border-color:var(--lampe);box-shadow:inset 0 0 0 2px var(--lampe)}
+  .tippbar{cursor:pointer} .tippbar:focus-visible{outline:3px solid var(--lampe)}
+  .heim{display:inline-flex;align-items:center;min-height:42px;font-weight:700;text-decoration:none} .heim:hover{text-decoration:underline}

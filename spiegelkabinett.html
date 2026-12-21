@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Das Spiegelkabinett – Escape-Room Achsensymmetrie</title>
+<link rel="stylesheet" href="escape.css"><link rel="stylesheet" href="rahmen.css">
+<style>
+  :root{--nacht:#1a1224;--tief:#271b35;--stein:#352647;--rand:#5f4b77;--nebel:#f0eaf4;--grau:#bfb0cc;--lampe:#ffcf5c;--a:#8fd3ff;--b:#ff9fb8}
+  .malen{display:grid;gap:3px;max-width:430px;margin:0 auto} .malen button,.malen i{min-height:0;aspect-ratio:1;padding:0;border-radius:4px;background:#dfe6ea;border:0} .malen i.voll{background:#3c6e91} .malen i.leer{background:#aebcc4} .malen button[aria-pressed=true]{background:var(--lampe)}
+  .achse{background:repeating-linear-gradient(var(--r),#ff5d7d 0 12px,transparent 12px 18px)}
+  .fig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .fig svg{width:100%;height:auto;display:block} .fig input{width:100%;min-height:38px;accent-color:var(--lampe)} .fig p{font-size:16px;min-height:3em;margin:0}
+  .lichter{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0} .lichter button{width:78px;height:92px;font:700 3.2rem/1 Arial,Helvetica,sans-serif;padding:0;background:#dfe6ea;color:#271b35} .lichter button[aria-pressed=true]{background:var(--lampe)}
+  #wort{font:700 1.8rem/1.4 "Segoe UI",system-ui,sans-serif;letter-spacing:.2em;color:var(--lampe);min-height:1.5em}
+</style>
+</head>
+<body>
+<main id="feld"></main>
+<script src="escape.js"></script><script src="rahmen.js"></script><script src="spiegelbild.js"></script>
+<script>
+"use strict";
+const Z5=["#####","#....","####.","....#","....#","#...#",".###."], Z2=[".###.","#...#","....#","...#.","..#..",".#...","#####"];
+// ---------- 1: Spiegelschrift ----------
+function spiegelschrift(){ return doppelt(i=>{
+  const z=[Z5,Z2][i], waag=S.stufe>1&&i===1, H=7, r=zufall(5+i);   // waag: Achse liegt waagerecht
+  const g=el("div",{class:"malen",style:`grid-template-columns:${waag?"repeat(5,1fr)":"repeat(5,1fr) 6px repeat(5,1fr)"}`+(waag?";max-width:210px":"")});
+  const voll=(y,x)=>z[y][x]==="#";
+  const schon=z.map(l=>[...l].map(c=>S.stufe===3&&c==="#"&&r()<.4));   // Stufe 3: ein Teil liegt schon auf der anderen Seite
+  const quelle=(y,x)=>el("i",{class:voll(y,x)&&!schon[y][x]?"voll":"leer"});
+  const ziel=(y,x)=>{ const b=el("button",{"aria-pressed":String(schon[y][x]),"aria-label":`Feld Reihe ${y+1}, Spalte ${x+1}`,onclick:()=>b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"))}); return b; };
+  if(waag){
+    for(let y=H-1;y>=0;y--) for(let x=0;x<5;x++) g.append(quelle(y,x));
+    g.append(el("div",{class:"achse",style:"--r:90deg;grid-column:1/-1;height:6px"}));
+    for(let y=0;y<H;y++) for(let x=0;x<5;x++) g.append(ziel(y,x));
+  } else for(let y=0;y<H;y++){
+    for(let x=4;x>=0;x--) g.append(quelle(y,x));
+    if(y===0) g.append(el("div",{class:"achse",style:"--r:180deg;grid-row:1/8;grid-column:6"}));
+    for(let x=0;x<5;x++) g.append(ziel(y,x));
+  }
+  return seite(i,el("p",{},waag?"Spiegelt das Muster an der roten Achse nach unten.":"Spiegelt das Muster an der roten Achse nach rechts."),g);
+}); }
+// ---------- 2: Drehspiegel ----------
+const vieleck=(n,r)=>Array.from({length:n},(_,k)=>[r*Math.sin(2*Math.PI*k/n),-r*Math.cos(2*Math.PI*k/n)]);
+const FIG={quadrat:[[-62,-62],[62,-62],[62,62],[-62,62]],dreieck:vieleck(3,86),fuenfeck:vieleck(5,82),sechseck:vieleck(6,82),rechteck:[[-84,-46],[84,-46],[84,46],[-84,46]],spitz:[[0,-88],[50,44],[-50,44]],raute:[[0,-88],[52,0],[0,88],[-52,0]],drachen:[[0,-60],[56,-14],[0,88],[-56,-14]],parallel:[[-84,44],[-36,-44],[84,-44],[36,44]],trapez:[[-46,-44],[46,-44],[88,46],[-88,46]]};
+const ACHSEN={1:[["quadrat","dreieck"],["rechteck","spitz"]],2:[["fuenfeck","rechteck"],["raute","drachen"]],3:[["sechseck","trapez"],["parallel","dreieck"]]};
+const spiegeln=([x,y],w)=>{ const c=Math.cos(2*w),s=Math.sin(2*w); return [x*c+y*s,x*s-y*c]; };
+const istAchse=(p,grad)=>{ const w=grad*Math.PI/180; return p.every(q=>{ const m=spiegeln(q,w); return p.some(o=>Math.hypot(o[0]-m[0],o[1]-m[1])<1.2); }); };
+const pfad=p=>"M"+p.map(q=>q.map(v=>v.toFixed(1)).join(" ")).join("L")+"Z";
+function drehspiegel(){ return doppelt(i=>{
+  const kasten=ACHSEN[S.stufe][i].map((name,k)=>{
+    const p=FIG[name], id=`c${i}${k}`, da=new Set(); let w=21;
+    const b=svg(`<svg viewBox="-110 -110 220 220" role="img" aria-label="Figur mit drehbarem Spiegel"><defs><clipPath id="${id}"><rect x="-160" y="-160" width="320" height="160"/></clipPath></defs><rect x="-110" y="-110" width="220" height="220" rx="8" fill="#e8eef1"/><path d="${pfad(p)}" fill="#c3d0d7" stroke="#6b7d87" stroke-dasharray="5 4"/><g class="h1"><path fill="#3c6e91" fill-opacity=".85" clip-path="url(#${id})"/></g><g class="h2"><path fill="#e08a3c" fill-opacity=".8" clip-path="url(#${id})"/></g><g class="gef"></g><path class="sp" d="M-108 0H108" stroke-width="4"/></svg>`);
+    const melde=el("p",{role:"status"});
+    const zeig=()=>{
+      const rad=w*Math.PI/180, d=pfad(p.map(([x,y])=>[x*Math.cos(rad)+y*Math.sin(rad),-x*Math.sin(rad)+y*Math.cos(rad)]));   // Figur im gedrehten Spiegelsystem
+      const h1=b.querySelector(".h1"),h2=b.querySelector(".h2"),s=b.querySelector(".sp"); h1.setAttribute("transform",`rotate(${w})`); h2.setAttribute("transform",`rotate(${w}) scale(1 -1)`);
+      h1.firstElementChild.setAttribute("d",d); h2.firstElementChild.setAttribute("d",d); s.setAttribute("transform",`rotate(${w})`);
+      const ok=istAchse(p,w); if(ok) da.add(w); s.setAttribute("stroke",ok?"#1f8a4c":"#d3264d");
+      b.querySelector(".gef").innerHTML=[...da].map(a=>`<path d="M-104 0H104" transform="rotate(${a})" stroke="#1f8a4c" stroke-width="2.5" stroke-dasharray="7 5"/>`).join("");
+      melde.textContent=ok?"Passt genau: Spiegelachse gefunden!":"Das Spiegelbild passt hier nicht zur Figur.";
+    };
+    const sl=el("input",{type:"range",min:"0",max:"177",step:"3",value:String(w),"aria-label":"Spiegel drehen",oninput:e=>{ w=+e.target.value; zeig(); }}); zeig();
+    return el("div",{},b,sl,melde);
+  });
+  return seite(i,el("p",{},"Dreht den Spiegel mit dem Regler. Findet alle Spiegelachsen beider Figuren. Ihre Anzahl zusammen ist eure Ziffer."),el("div",{class:"fig"},...kasten));
+}); }
+// ---------- 3: Spiegelpunkte ----------
+const WORT=["NEUN","VIER"], QUELLE=[[[2,1],[0,3],[1,5],[2,6]],[[1,0],[2,2],[0,4],[1,6]]], SCHRAEG=[[[1,0],[3,1],[4,2],[6,3]],[[2,0],[5,1],[4,3],[6,4]]];
+const ACHSART={1:["s","s"],2:["s","w"],3:["d","d"]};   // senkrecht, waagerecht, diagonal
+function punktbild(i,stufe){   // Raster 7×7
+  const art=ACHSART[stufe][i], q=art==="d"?SCHRAEG[i]:QUELLE[i].map(([c,r])=>art==="s"?[c,r]:[r,c]), sp=([x,y])=>art==="s"?[6-x,y]:art==="w"?[x,6-y]:[y,x];
+  const ziel=q.map(sp), r=zufall(31+i*9+stufe), andere=(x,y)=>art==="s"?x>3:art==="w"?y>3:y>x, b={}, vorrat=mischen("ABCDEFGHKLMNOPRSTUVWZ",r); let n=0;
+  for(let y=0;y<7;y++) for(let x=0;x<7;x++) if(andere(x,y)) b[x+","+y]=vorrat[n++%vorrat.length];
+  ziel.forEach((z,k)=>b[z.join()]=WORT[i][k]); return {art,q,ziel,b};
+}
+function spiegelpunkte(){ return doppelt(i=>{
+  const {art,q,b}=punktbild(i,S.stufe), X=v=>45+v*60; let akt=0; const gesetzt=[null,null,null,null];
+  let z=`<svg class="brett" viewBox="0 0 450 450" style="background:#e8eef1">`;
+  for(let k=0;k<7;k++) z+=`<path d="M${X(k)} 20V430M20 ${X(k)}H430" stroke="#b4c3cb" stroke-width="1.5"/>`;
+  z+=`<path d="${art==="s"?"M225 8V442":art==="w"?"M8 225H442":"M12 12L438 438"}" stroke="#d3264d" stroke-width="5" stroke-dasharray="16 8"/>`;
+  for(const [k,c] of Object.entries(b)){ const [x,y]=k.split(",").map(Number); z+=`<g data-k="${k}"><circle cx="${X(x)}" cy="${X(y)}" r="21" fill="#fff" stroke="#8ba0ab" stroke-width="2"/><text x="${X(x)}" y="${X(y)+8}" text-anchor="middle" font-size="23" fill="#271b35">${c}</text></g>`; }
+  q.forEach(([x,y],k)=>z+=`<circle cx="${X(x)}" cy="${X(y)}" r="19" fill="#3c6e91"/><text x="${X(x)}" y="${X(y)+8}" text-anchor="middle" font-size="23" fill="#fff">${k+1}</text>`);
+  const bild=svg(z+"</svg>"), m=el("div",{class:"marken"});
+  const zeig=()=>{
+    m.replaceChildren(...[0,1,2,3].map(k=>el("button",{"aria-pressed":String(k===akt),onclick:()=>{ akt=k; zeig(); }},"Punkt "+(k+1),el("i",{},gesetzt[k]?b[gesetzt[k]]:"?"))));
+    bild.querySelectorAll("g").forEach(g=>g.firstElementChild.setAttribute("fill",gesetzt.includes(g.dataset.k)?"#ffcf5c":"#fff"));
+  };
+  bild.querySelectorAll("g").forEach(g=>tippbar(g,"Feld "+b[g.dataset.k],()=>{ gesetzt[akt]=g.dataset.k; const n=gesetzt.indexOf(null); if(n>=0) akt=n; zeig(); })); zeig();
+  return seite(i,el("p",{},"Wo liegt das Spiegelbild von jedem blauen Punkt? Tippt der Reihe nach auf die Buchstaben."),m,bild);
+}); }
+// ---------- 4: Lichtstrahl ----------
+const RI={r:[1,0],l:[-1,0],o:[0,-1],u:[0,1]}, KNICK={"/":{r:"o",o:"r",l:"u",u:"l"},"\\":{r:"u",u:"r",l:"o",o:"l"}};
+function strahlWeg(sp,start){   // sp: {"x,y":"/" oder "\\"}, start: Reihe links
+  let x=0,y=start,d="r"; const weg=[[-1,start]], zellen=new Set();
+  for(let n=0;n<200;n++){
+    if(x<0||y<0||x>4||y>4){ weg.push([x,y]); return {weg,zellen,aus:x+","+y}; }
+    const k=x+","+y; zellen.add(k); if(sp[k]){ weg.push([x,y]); d=KNICK[sp[k]][d]; } x+=RI[d][0]; y+=RI[d][1];
+  }
+  return {weg,zellen,aus:"schleife"};
+}
+const alleLagen=orte=>Array.from({length:2**orte.length},(_,n)=>Object.fromEntries(orte.map((k,j)=>[k,n>>j&1?"/":"\\"])));
+function lichtraetsel(i,stufe){   // immer dieselbe Aufgabe je Seite und Stufe; genau ein Ausgang, wenn alle Kristalle leuchten
+  const m=[4,6,7][stufe-1], kr=[2,3,3][stufe-1], ziffer=["6","1"][i];
+  for(let saat=1+i*1000+stufe*100;;saat++){
+    const r=zufall(saat*7919), felder=mischen(Array.from({length:25},(_,k)=>k%5+","+(k/5|0)),r), orte=felder.slice(0,m), start=Math.floor(r()*5);
+    const lagen=alleLagen(orte), t=strahlWeg(lagen[Math.floor(r()*lagen.length)],start); if(t.aus==="schleife"||t.aus==="-1,"+start) continue;
+    if(orte.filter(k=>t.zellen.has(k)).length<m-1) continue;
+    const frei=[...t.zellen].filter(k=>!orte.includes(k)); if(frei.length<kr+1) continue;
+    const kristalle=mischen(frei,r).slice(0,kr), aus=new Set();
+    for(const l of lagen){ const w=strahlWeg(l,start); if(kristalle.every(k=>w.zellen.has(k))) aus.add(w.aus); }
+    if(aus.size!==1) continue;
+    const anfang=lagen.find(l=>{ const w=strahlWeg(l,start); return !kristalle.some(k=>w.zellen.has(k)); }); if(!anfang) continue;
+    const rand=[]; for(let k=0;k<5;k++) rand.push(`${k},-1`,`${k},5`,`5,${k}`,`-1,${k}`);
+    const zahl={}, vor=mischen([..."0123457890123457890"].filter(c=>c!==ziffer),r); rand.filter(k=>k!=="-1,"+start).forEach((k,n)=>zahl[k]=vor[n%vor.length]); zahl[t.aus]=ziffer;
+    return {orte,start,kristalle,anfang:{...anfang},zahl,aus:t.aus,lagen};
+  }
+}
+function lichtstrahl(){ return doppelt(i=>{
+  const a=lichtraetsel(i,S.stufe), sp={...a.anfang}, X=v=>95+v*65, RX=x=>x<0?48:x>4?402:X(x); let z=`<svg class="brett" viewBox="0 0 450 450" style="background:#120b1a">`;
+  for(let y=0;y<5;y++) for(let x=0;x<5;x++) z+=`<rect x="${X(x)-31}" y="${X(y)-31}" width="62" height="62" rx="5" fill="#2f2340"/>`;
+  for(const [k,c] of Object.entries(a.zahl)){ const [x,y]=k.split(",").map(Number); z+=`<text class="aus" data-k="${k}" x="${x<0?30:x>4?420:X(x)}" y="${(y<0?30:y>4?420:X(y))+9}" text-anchor="middle" font-size="26" fill="#bfb0cc">${c}</text>`; }
+  z+=`<path d="M12 ${X(a.start)-15}h22l14 9v12l-14 9H12z" fill="#c99a3f"/><path class="strahl0" fill="none" stroke="#ffcf5c" stroke-opacity=".3" stroke-width="13" stroke-linejoin="round"/><path class="strahl1" fill="none" stroke="#fff3c9" stroke-width="4" stroke-linejoin="round"/>`;
+  for(const k of a.kristalle){ const [x,y]=k.split(",").map(Number); z+=`<path class="kri" data-k="${k}" d="M${X(x)} ${X(y)-20}l15 13-15 27-15-27z" stroke="#fff" stroke-width="1.5"/>`; }
+  for(const k of a.orte){ const [x,y]=k.split(",").map(Number); z+=`<g class="spg" data-k="${k}"><rect x="${X(x)-31}" y="${X(y)-31}" width="62" height="62" rx="5" fill="#8fd3ff" fill-opacity=".14" stroke="#8fd3ff" stroke-opacity=".6"/><path d="M-26 0H26" stroke="#cfe9f7" stroke-width="7" stroke-linecap="round"/></g>`; }
+  const b=svg(z+"</svg>"), melde=el("p",{role:"status"});
+  const zeig=()=>{
+    const w=strahlWeg(sp,a.start), d=w.weg.map(([x,y],n)=>`${n?"L":"M"}${RX(x)} ${RX(y)}`).join("");
+    b.querySelector(".strahl0").setAttribute("d",d); b.querySelector(".strahl1").setAttribute("d",d);
+    b.querySelectorAll(".spg").forEach(g=>{ const [x,y]=g.dataset.k.split(",").map(Number); g.lastElementChild.setAttribute("transform",`translate(${X(x)} ${X(y)}) rotate(${sp[g.dataset.k]==="/"?-45:45})`); });
+    const n=a.kristalle.filter(k=>w.zellen.has(k)).length, alle=n===a.kristalle.length&&w.aus!=="schleife"; b.querySelectorAll(".kri").forEach(k=>k.setAttribute("fill",w.zellen.has(k.dataset.k)?"#7dffb0":"#5f4b77"));
+    b.querySelectorAll(".aus").forEach(t=>{ const an=t.dataset.k===w.aus; t.setAttribute("fill",an&&alle?"#7dffb0":an?"#fff3c9":"#bfb0cc"); t.setAttribute("font-size",an?"36":"26"); });
+    melde.textContent=alle?"Alle Kristalle leuchten! Der Strahl zeigt auf eure Ziffer.":`${n} von ${a.kristalle.length} Kristallen leuchten.`;
+  };
+  b.querySelectorAll(".spg").forEach(g=>tippbar(g,"Spiegel drehen",()=>{ sp[g.dataset.k]=sp[g.dataset.k]==="/"?"\\":"/"; zeig(); })); zeig();
+  return seite(i,el("p",{},"Tippt auf die Spiegel, um sie zu drehen. Der Strahl muss alle Kristalle treffen."),b,melde);
+}); }
+// ---------- 5: Buchstaben ----------
+const REIHE={1:"FAUPTGOMLATR",2:"BAUCTNOEMSAKTD",3:"SAEUZTBNOKMCDAPT"}, WORTP=530880;
+function buchstaben(){
+  const l=[...REIHE[S.stufe]], an=new Set(), w=el("div",{id:"wort","aria-live":"polite"}), melde=el("p",{role:"status"}), wort=()=>l.filter((_,k)=>an.has(k)).join("");
+  const r=el("div",{class:"lichter"},...l.map((c,k)=>el("button",{"aria-pressed":"false",onclick:e=>{ an.has(k)?an.delete(k):an.add(k); e.currentTarget.setAttribute("aria-pressed",String(an.has(k))); melde.textContent=""; w.textContent=wort()||"…"; }},c))); w.textContent="…";
+  return el("div",{},r,w,melde,el("div",{class:"fuss"},el("button",{class:"haupt",onclick:()=>{ if(pruef(wort())===WORTP) ende(); else melde.textContent="Der Ausgang bleibt zu. Prüft jeden Buchstaben noch einmal: Passen linke und rechte Hälfte genau aufeinander?"; }},"Codewort sagen")));
+}
+const T1=["Geht Reihe für Reihe vor. Ein Feld direkt an der Achse bleibt auch auf der anderen Seite direkt an der Achse.","Zählt für jedes dunkle Feld: Wie viele Schritte sind es bis zur Achse? Geht genauso viele Schritte auf der anderen Seite weiter."],
+ T2="Stellt den Spiegel senkrecht, waagerecht und schräg. Jede grüne Linie ist eine Spiegelachse.",
+ T3=["Zählt die Kästchen vom Punkt bis zur Achse. Das Spiegelbild ist auf der anderen Seite genauso weit weg.","Seite A, Punkt 1: Er liegt 1 Kästchen neben der Achse. Sein Spiegelbild ist N."],
+ T4=["Fangt beim Licht links an und verfolgt den Strahl. Dreht nur Spiegel, die der Strahl gerade trifft.","Schaut euch die Kristalle an: Aus welcher Richtung kann der Strahl kommen? Stellt den Spiegel davor passend."],
+ T5=["Gesucht sind Buchstaben mit einer senkrechten Spiegelachse. Links und rechts müssen gleich aussehen, wie bei A.","Vorsicht: B, C, D und E haben nur eine waagerechte Achse. Das Codewort ist eine Maschine, in die man Geld wirft."];
+raumStarten({merk:"escape-spiegelkabinett",titel:"Das Spiegelkabinett",ort:"Raum",bild:spiegelBild,ziel:[127120, 127383, 127646, 127250],zeitText:"Der Jahrmarkt wartet noch kurz!",
+ intro:["Der Jahrmarkt schließt. Ihr seid die letzten Gäste im Spiegelkabinett. Da fällt hinter euch die Tür ins Schloss. Von innen ist sie nur noch ein Spiegel!","Morgen früh fährt der Jahrmarkt weiter, mit allem, was drin ist. Vier Schlösser und ein Codewort trennen euch vom Ausgang.","Spielt zu zweit oder in zwei Teams. Ein Teil löst Seite A, der andere Seite B. Nur gemeinsam geht das Schloss auf."],
+ stationen:[["Die Spiegelschrift","Hier stehen zwei Ziffern in Spiegelschrift. Malt das Spiegelbild, dann könnt ihr sie lesen. Lasst euch nicht täuschen!"],["Der Drehspiegel","Eine Spiegelachse teilt eine Figur in zwei Hälften, die genau aufeinanderpassen."],["Der Saal der Punkte","Jeder Punkt hat ein Spiegelbild. Die Buchstaben dort ergeben auf jeder Seite eine Zahl als Wort."],["Der Lichtstrahl","Lenkt das Licht durch den dunklen Saal bis zur richtigen Ziffer am Rand."],["Der sprechende Ausgang","Der Ausgang öffnet sich nur für Buchstaben mit einer senkrechten Spiegelachse. Tippt sie alle an. Von links nach rechts gelesen ergeben sie das Codewort."]],
+ sprueche:["Überall seht ihr euch selbst. Am ersten Spiegel steht etwas geschrieben.","Der erste Spiegel klappt zur Seite. Dahinter dreht sich etwas.","Ein Saal voller Punkte. Oder sind es nur halb so viele?","Hier ist es dunkel. Nur ein dünner Lichtstrahl fällt durch die Wand.","Alle vier Schlösser sind offen. Vor euch hängt eine Reihe leuchtender Buchstaben."],
+ raeume:[spiegelschrift,drehspiegel,spiegelpunkte,lichtstrahl,buchstaben],
+ tipps:{1:[T1,[T2,"Ein Quadrat hat auch zwei schräge Achsen durch die Ecken. Beim Rechteck passen die schrägen Linien nicht."],T3,T4,T5],
+  2:[T1,[T2,"Beim regelmäßigen Fünfeck geht durch jede Ecke eine Spiegelachse. Beim Rechteck passen die schrägen Linien nicht."],T3,T4,T5],
+  3:[["Ein Teil der Ziffer ist schon gemalt. Spiegelt nur noch die dunklen Felder dazu.",T1[1]],[T2,"Beim regelmäßigen Sechseck gibt es Achsen durch die Ecken und Achsen durch die Seitenmitten. Es gibt auch Figuren ganz ohne Achse."],["Die Achse ist schräg. Geht vom Punkt aus schräg über die Kästchen zur Achse, dann genauso weit weiter.","Trick: Dreht den Kopf so, dass die Achse senkrecht steht."],T4,T5]},
+ ende:{titel:"Ihr seid draußen!",text:"Der letzte Spiegel schwingt auf, und kalte Nachtluft weht herein. Neben der Tür steht ein alter Automat und spuckt zwei Lose aus. Darauf steht in Spiegelschrift: Hauptgewinn!"}});
+</script>
+</body>
+</html>
