@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Aufgabenblatt – Claasmath</title>
-<link rel="stylesheet" href="lernen.css">
+<link rel="stylesheet" href="lernen.css"><link rel="stylesheet" href="seite.css">
 <style>
   .wahlteil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 26px} .wahlteil h3{font-size:1.1rem;border-bottom:3px solid var(--f);padding-bottom:5px;margin-bottom:6px} .wahlteil label,.einst label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;line-height:1.25} input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--tinte)}
   .einst{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-top:20px} .einst>div{display:flex;gap:8px;align-items:center} select{font:inherit;min-height:48px;padding:4px 10px;border:2px solid var(--tinte);border-radius:9px;background:#fff;color:inherit}
@@ -20,7 +20,6 @@
 </style>
 </head>
 <body>
-<header class="kopf nurschirm"><div class="innen"><a href="index.html#lernen">‹ Alle Themen</a><nav><a id="tafel" target="_blank" rel="noopener">Schüler-Tafel</a></nav></div></header>
 <main class="innen nurschirm">
   <div class="titel"><h1>Aufgabenblatt</h1><p>Themen auswählen, neue Aufgaben würfeln, ausdrucken.</p></div>
   <div class="wahlteil" id="themen"></div>
@@ -28,10 +27,10 @@
   <div class="einst"><button type="button" id="neu">Neue Aufgaben</button><button type="button" id="druck" class="haupt">Drucken</button><span id="hinweis" role="status"></span></div>
 </main>
 <div class="blatter"><div class="a4" id="blatt"></div><div class="a4 lsgblatt" id="lsg"></div></div>
-<script src="escape.js"></script><script src="lernen.js"></script><script src="themen-rechnen.js"></script><script src="themen-brueche.js"></script><script src="themen-geometrie.js"></script><script src="themen-koerper.js"></script>
+<script src="escape.js"></script><script src="lernen.js"></script><script src="themen-rechnen.js"></script><script src="themen-brueche.js"></script><script src="themen-geometrie.js"></script><script src="themen-koerper.js"></script><script src="seite.js"></script>
 <script>
 "use strict";
-$("tafel").href=TAFEL; // Adresse: #themen/stufe/anzahl/nummer – damit lässt sich jedes Blatt wieder aufrufen
+document.body.prepend(menue("aufgabenblatt.html")); // Adresse: #themen/stufe/anzahl/nummer – damit lässt sich jedes Blatt wieder aufrufen
 const [h0,h1,h2,h3]=location.hash.slice(1).split("/"), da0=(h0||"").split(",").filter(i=>THEMEN.some(t=>t.id===i)); let stufe=/^[0-3]$/.test(h1)?+h1:1, nr=/^\d{4}$/.test(h3)?+h3:1000+Math.floor(Math.random()*9000), wahl=new Set(da0.length?da0:["bruch-plus"]); if(["4","6","8","12"].includes(h2)) $("anzahl").value=h2; onhashchange=()=>location.reload();
 for(const [id,name,f] of GRUPPEN) $("themen").append(el("div",{style:"--f:"+f},el("h3",{},name),THEMEN.filter(t=>t.gruppe===id).map(t=>{ const c=el("input",{type:"checkbox",onchange:()=>{ c.checked?wahl.add(t.id):wahl.delete(t.id); bau(); }}); c.checked=wahl.has(t.id); return el("label",{},c,t.titel); })));
 const sk=[["★",1],["★★",2],["★★★",3],["gemischt",0]].map(([t,s])=>el("button",{type:"button","aria-pressed":String(s===stufe),onclick:e=>{ stufe=s; sk.forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget))); bau(); }},t)); $("stufen").append(...sk);

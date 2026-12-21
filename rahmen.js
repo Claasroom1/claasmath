@@ -10,7 +10,7 @@ const nachOben = () => scrollTo(0, 0);
 
 function raumStarten(raum) {
   R = raum; S = neuS(2, 45);
-  document.body.prepend(el("div", { id: "kopf", hidden: true }, el("a", { class: "heim", href: "index.html" }, "‹ Claasmath"), el("h1", {}, R.titel + " ", el("span", { id: "sterne" })), el("div", { id: "codes", "aria-label": "Gefundene Codes" }), el("span", { id: "zeit" }),
+  document.body.prepend(el("div", { id: "kopf", hidden: true }, el("a", { class: "heim", href: "escape-rooms.html" }, "‹ Alle Räume"), el("h1", {}, R.titel + " ", el("span", { id: "sterne" })), el("div", { id: "codes", "aria-label": "Gefundene Codes" }), el("span", { id: "zeit" }),
     el("button", { id: "bHilfe", onclick: () => { const l = R.tipps[S.stufe][S.stock]; if (S.tipps[S.stock] < l.length) S.tipps[S.stock]++; sichern(); hilfe(); $("hilfe").scrollIntoView({ block: "nearest" }); } }, "Hilfe"),
     el("button", { id: "bTurm", onclick: () => uebersicht() }, "Übersicht"),
     document.documentElement.requestFullscreen ? el("button", { onclick: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }) }, "Vollbild") : null));
@@ -36,7 +36,7 @@ function start() {
     for (const [w, l, z] of liste) d.append(el("button", { "aria-pressed": String(S[k] === w), onclick: e => { S[k] = w; for (const b of d.children) b.setAttribute("aria-pressed", "false"); e.currentTarget.setAttribute("aria-pressed", "true"); } }, l, z ? el("small", {}, z) : null));
     return el("fieldset", { class: "wahl" }, el("legend", {}, titel), d);
   };
-  feld.replaceChildren(el("div", { class: "zwei" }, svg(R.bild({ offen: 0 })), el("div", { class: "erz" }, el("a", { class: "heim", href: "index.html" }, "‹ Claasmath"), el("h2", {}, R.titel), ...R.intro.map(t => el("p", {}, t)),
+  feld.replaceChildren(el("div", { class: "zwei" }, svg(R.bild({ offen: 0 })), el("div", { class: "erz" }, el("a", { class: "heim", href: "escape-rooms.html" }, "‹ Alle Räume"), el("h2", {}, R.titel), ...R.intro.map(t => el("p", {}, t)),
     wahl("Wie schwer?", [[1, "★", "leichter"], [2, "★★", "mittel"], [3, "★★★", "knifflig"]], "stufe"), wahl("Wie viel Zeit?", [[30, "30 Minuten"], [45, "45 Minuten"], [0, "ohne Uhr"]], "zeit"),
     el("div", { class: "fuss" }, el("button", { class: "haupt", onclick: () => { S = neuS(S.stufe, S.zeit); S.beginn = Date.now(); sichern(); uebersicht(); } }, "Los geht’s"),
       alt && alt.beginn && !alt.ende ? el("button", { onclick: () => { S = alt; uebersicht(); } }, `Weiterspielen (${STERNE(alt.stufe)}, ${R.ort} ${alt.stock + 1})`) : null))));
@@ -57,7 +57,7 @@ function ende() {
   S.ende = Date.now(); sichern(); sicht = "ende"; const s = (S.ende - S.beginn) / 1000, t = S.tipps.reduce((a, b) => a + b, 0);
   feld.replaceChildren(el("div", { class: "zwei" }, svg(R.bild({ offen: 5, fertig: true })), el("div", { class: "erz" }, el("h2", {}, R.ende.titel), el("p", {}, R.ende.text),
     el("p", {}, el("b", {}, `Eure Zeit: ${uhr(s)} Minuten. `), t ? `Benutzte Hilfen: ${t}.` : "Ihr habt keine Hilfe gebraucht."),
-    el("div", { class: "fuss" }, S.stufe < 3 ? el("button", { class: "haupt", onclick: () => { S.stufe++; start(); } }, "Schwerer spielen: " + STERNE(S.stufe + 1)) : null, el("button", { onclick: start }, "Zum Anfang"), el("a", { href: "index.html" }, "Zu Claasmath")))));
+    el("div", { class: "fuss" }, S.stufe < 3 ? el("button", { class: "haupt", onclick: () => { S.stufe++; start(); } }, "Schwerer spielen: " + STERNE(S.stufe + 1)) : null, el("button", { onclick: start }, "Zum Anfang"), el("a", { href: "escape-rooms.html" }, "Alle Escape-Rooms")))));
   kopf(); nachOben();
 }
 // Bausteine für Rätsel

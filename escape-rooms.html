@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Escape-Rooms – Claasmath</title>
+<link rel="stylesheet" href="lernen.css"><link rel="stylesheet" href="seite.css">
+</head>
+<body class="nacht">
+<main class="seite" id="inhalt"></main>
+<script src="escape.js"></script><script src="lernen.js"></script><script src="themen-rechnen.js"></script><script src="themen-brueche.js"></script><script src="themen-geometrie.js"></script><script src="themen-koerper.js"></script><script src="turm.js"></script><script src="spiegelbild.js"></script><script src="kartenbild.js"></script><script src="zugbild.js"></script><script src="kubusbild.js"></script><script src="kuechebild.js"></script><script src="seite.js"></script>
+<script>
+"use strict";
+document.body.prepend(menue("escape-rooms.html",true)); document.body.append(fusszeile());
+// Neuer Raum = neue Zeile
+const RAEUME=[
+  {titel:"Der Nachtexpress",datei:"nachtexpress.html",jg:5,thema:"Addition und Subtraktion",dauer:"30 bis 45 Minuten",text:"Mitten im Gebirge bleibt der Zug im Schnee stehen. Stellt ihr die Signale rechtzeitig auf Grün?",bild:()=>zugBild({karte:true})},
+  {titel:"Das Spiegelkabinett",datei:"spiegelkabinett.html",jg:5,thema:"Spiegeln und Spiegelachsen",dauer:"30 bis 45 Minuten",text:"Der Jahrmarkt schließt, und ihr seid eingesperrt. Nur wer Spiegelbilder durchschaut, findet hinaus.",bild:()=>spiegelBild({karte:true})},
+  {titel:"Die Karte des Kapitäns",datei:"karte-des-kapitaens.html",jg:5,thema:"Strecke, Strahl, Gerade und Koordinaten",dauer:"30 bis 45 Minuten",text:"Eine alte Seekarte, eine verschlossene Truhe und ein Geodreieck. Wo liegt der Schatz?",bild:()=>kartenBild({karte:true})},
+  {titel:"Licht im Nebel",datei:"licht-im-nebel.html",jg:6,thema:"Bruchrechnen",dauer:"30 bis 45 Minuten",text:"Der Leuchtturm ist dunkel, und die Fähre kommt. Schafft ihr es rechtzeitig nach oben?",bild:()=>turmBild({karte:true}),druck:"druck/Licht-im-Nebel.pdf"},
+  {titel:"Die Zauberküche",datei:"zauberkueche.html",jg:6,thema:"Brüche multiplizieren und dividieren",dauer:"30 bis 45 Minuten",text:"Klein wie Mäuse nach einem Löffel Zaubertrank! Könnt ihr den Gegentrank richtig mischen?",bild:()=>kuecheBild({karte:true})},
+  {titel:"Raumstation Kubus",datei:"raumstation-kubus.html",jg:6,thema:"Würfel und Quader",dauer:"30 bis 45 Minuten",text:"Stromausfall hoch über der Erde. Bringt ihr die Station wieder in Gang und findet das Codewort?",bild:()=>kubusBild({karte:true})},
+];
+$("inhalt").append(el("div",{class:"kopfzeile"},el("h1",{},"Escape-Rooms"),el("p",{},"Rätsel lösen, Schlösser öffnen, entkommen. Zu zweit am Tablet oder mit der ganzen Klasse an der Tafel.")));
+const karten=RAEUME.map(r=>{ const k=el("article",{class:"raumk"},el("a",{class:"bild",href:r.datei,tabindex:"-1","aria-hidden":"true"},svg(r.bild().replace("<svg ",'<svg preserveAspectRatio="xMidYMid slice" '))),
+  el("div",{class:"drin"},el("h2",{},r.titel),el("p",{class:"jg"},`Klasse ${r.jg}: ${r.thema}`),el("p",{},r.text),el("p",{class:"dauer"},`${r.dauer}, drei Stufen`),
+    el("div",{class:"tun"},el("a",{class:"los",href:r.datei,"aria-label":r.titel+" spielen"},"Spielen"),el("a",{href:"thema.html#"+THEMEN.find(t=>t.raum+".html"===r.datei).id,"aria-label":"Für "+r.titel+" üben"},"Dafür üben"),r.druck?el("a",{href:r.druck,download:""},"PDF"):""))); k.dataset.jg="klasse-"+r.jg; return k; });
+$("inhalt").append(filter([["","Alle Räume"],["klasse-5","Klasse 5"],["klasse-6","Klasse 6"]],w=>karten.forEach(k=>{ k.hidden=!!w&&k.dataset.jg!==w; })),el("div",{class:"raeume"},karten));
+</script>
+</body>
+</html>

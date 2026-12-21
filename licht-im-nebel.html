@@ -48,7 +48,7 @@
 </style>
 </head>
 <body>
-<div id="kopf" hidden><a class="heim" href="index.html">‹ Claasmath</a><h1>Licht im Nebel <span id="sterne"></span></h1><div id="codes" aria-label="Gefundene Codes"></div><span id="zeit"></span><button id="bHilfe">Hilfe</button><button id="bTurm">Zum Turm</button><button id="bVoll">Vollbild</button></div>
+<div id="kopf" hidden><a class="heim" href="escape-rooms.html">‹ Alle Räume</a><h1>Licht im Nebel <span id="sterne"></span></h1><div id="codes" aria-label="Gefundene Codes"></div><span id="zeit"></span><button id="bHilfe">Hilfe</button><button id="bTurm">Zum Turm</button><button id="bVoll">Vollbild</button></div>
 <main id="feld"></main>
 <script src="escape.js"></script>
 <script src="turm.js"></script>
@@ -135,7 +135,7 @@ function hilfe(){
 function start(){
   sicht="start"; let alt=null; try{ alt=JSON.parse(localStorage.getItem(MERK)); }catch(e){}
   const wahl=(titel,liste,k)=>{ const f=el("fieldset",{class:"wahl"},el("legend",{},titel)), d=el("div"); for(const [w,l,z] of liste) d.append(el("button",{"aria-pressed":String(S[k]===w),onclick:e=>{ S[k]=w; for(const b of d.children) b.setAttribute("aria-pressed","false"); e.currentTarget.setAttribute("aria-pressed","true"); }},l,z?el("small",{},z):null)); f.append(d); return f; };
-  feld.replaceChildren(el("div",{class:"zwei"},svg(turmBild({})),el("div",{class:"erz"},el("a",{class:"heim",href:"index.html"},"‹ Claasmath"),el("h2",{},"Licht im Nebel"),
+  feld.replaceChildren(el("div",{class:"zwei"},svg(turmBild({})),el("div",{class:"erz"},el("a",{class:"heim",href:"escape-rooms.html"},"‹ Alle Räume"),el("h2",{},"Licht im Nebel"),
     el("p",{},"Dichter Nebel liegt über der Insel Sturmnase. Bald kommt die Fähre. Doch das Licht im Leuchtturm ist aus! Ohne Licht fährt das Schiff auf die Felsen."),
     el("p",{},"Wanda Welle kümmert sich sonst um den Turm. Heute sitzt sie selbst auf der Fähre. Vier Schlösser versperren den Weg nach oben. Dort schaltet ein Codewort das Licht ein: der Name von Wandas Katze."),
     el("p",{},"Spielt zu zweit oder in zwei Teams. Ein Teil löst Seite A, der andere Seite B. Nur gemeinsam geht das Schloss auf."),
@@ -224,7 +224,7 @@ function ende(){
   feld.replaceChildren(el("div",{class:"zwei"},svg(turmBild({offen:4,licht:true})),el("div",{class:"erz"},el("h2",{},"Das Licht brennt!"),
     el("p",{},"Der Strahl schneidet durch den Nebel. Die Fähre dreht ab und fährt sicher in den Hafen. An Deck winkt Wanda Welle. Und oben auf der Treppe miaut ihre Katze "+S.dreh[0]+S.dreh.slice(1).toLowerCase()+"."),
     el("p",{},el("b",{},`Eure Zeit: ${uhr(s)} Minuten. `),t?`Benutzte Hilfen: ${t}.`:"Ihr habt keine Hilfe gebraucht."),
-    el("div",{class:"fuss"},S.stufe<3?el("button",{class:"haupt",onclick:()=>{ S.stufe++; start(); }},"Schwerer spielen: "+"★".repeat(S.stufe+1)):null,el("button",{onclick:start},"Zum Anfang"),el("a",{href:"index.html"},"Zu Claasmath")))));
+    el("div",{class:"fuss"},S.stufe<3?el("button",{class:"haupt",onclick:()=>{ S.stufe++; start(); }},"Schwerer spielen: "+"★".repeat(S.stufe+1)):null,el("button",{onclick:start},"Zum Anfang"),el("a",{href:"escape-rooms.html"},"Alle Escape-Rooms")))));
   kopf(); scrollTo(0,0);
 }
 start();

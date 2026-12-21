@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Erklären – Claasmath</title>
+<link rel="stylesheet" href="lernen.css"><link rel="stylesheet" href="seite.css">
+</head>
+<body>
+<main class="seite" id="inhalt"></main>
+<script src="escape.js"></script><script src="lernen.js"></script><script src="themen-rechnen.js"></script><script src="themen-brueche.js"></script><script src="themen-geometrie.js"></script><script src="themen-koerper.js"></script><script src="seite.js"></script>
+<script>
+"use strict";
+document.body.prepend(menue("erklaeren.html")); document.body.append(fusszeile());
+$("inhalt").append(el("div",{class:"kopfzeile"},el("h1",{},"Erklären"),el("p",{},"Tippe auf ein Thema. Du siehst Schritt für Schritt, wie es geht.")));
+gruppenSeite($("inhalt"),"themen",T=>el("a",{class:"thema",href:"thema.html#"+T.id},el("div",{class:"mini","aria-hidden":"true"},miniBild(T)),el("div",{class:"drin"},el("h3",{},T.titel),el("p",{},satz(T.kurz)))));
+</script>
+</body>
+</html>
