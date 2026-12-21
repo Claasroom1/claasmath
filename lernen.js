@@ -26,10 +26,11 @@ const bl = (z, n, form) => ({ z, n, form: form || "gekuerzt" });   // Bruch als 
 // ---------- Text mit Brüchen, Lücken und Fettdruck ----------
 function satz(t, luecke) {
   const teil = s => { const x = s.split("▢"); return x.length < 2 ? s : x.flatMap((q, i) => i ? [luecke(true), q] : [q]).filter(q => q !== ""); };
-  return String(t).split(/(\{[^}]+\}|\d+\u00a0·\u00a0▢|▢|\*[^*]+\*)/).filter(s => s !== "").map(s => {
+  return String(t).split(/(=⟨[^⟩]+⟩|\{[^}]+\}|\d+\u00a0·\u00a0▢|▢|\*[^*]+\*)/).filter(s => s !== "").map(s => {
     if (s === "▢") return luecke(false);
     if (/\u00a0▢$/.test(s)) return el("span", { style: "white-space:nowrap" }, s.slice(0, -1), luecke(false));   // Faktor und Lücke bleiben zusammen
     if (s[0] === "*") return el("b", {}, s.slice(1, -1));
+    if (s.startsWith("=⟨")) { const m = s.slice(2, -1); return el("span", { class: "pf", "aria-label": "gleich, " + m }, el("i", { class: "o" }, el("b", {}, m)), "=", el("i", { class: "u" }, el("b", {}, m))); }   // Rechenpfeile oben und unten
     if (s[0] !== "{") return s;
     if (/^\{[\d ]+\/\d+\}$/.test(s)) return br(s.slice(1, -1));
     const [z, n] = s.slice(1, -1).split("/"); return el("span", { class: "br" }, el("span", {}, el("b", {}, teil(z)), el("b", {}, teil(n))));
@@ -40,6 +41,8 @@ function satz(t, luecke) {
 const bild = (w, h, z, name) => `<svg viewBox="0 0 ${w} ${h}" ${name ? `role="img" aria-label="${name}"` : 'aria-hidden="true"'} font-family="Segoe UI,system-ui,sans-serif" font-weight="600">${z}</svg>`;
 const tx = (x, y, t, g = 26, f = INK, a = "middle") => `<text x="${x}" y="${y}" font-size="${g}" fill="${f}" text-anchor="${a}">${t}</text>`;
 const pfad = (d, f = "none", s = INK, w = 3, z = "") => `<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${z}/>`;
+// Falten: eine Kopie klappt an der Achse durch m (Richtung w in Grad) um, liegt kurz auf dem Spiegelbild und klappt zurück
+const falte = (z, m, w) => `<g class="falt" style="transform-origin:${m[0]}px ${m[1]}px;--w:${w}deg">${z}</g>`;
 const vieleck = (l, f, s, w) => pfad("M" + l.map(p => p.map(v => +v.toFixed(2)).join(" ")).join("L") + "Z", f, s, w);
 function tb(x, y, t, g = 26, f = INK) {   // Bruch als SVG-Text, y = Mitte
   const m = String(t).match(/^(?:(\d+) )?(\d+)\/(\d+)$/); if (!m) return tx(x, y + g * .35, t, g, f);
@@ -67,6 +70,9 @@ function kaestchen(zeilen, o = {}) {
   zeilen.forEach(({ k, z }, y) => { z.forEach((t, x) => { if (t !== " ") g += tx((x + 1.5) * c, (y + 1.23) * c - (k ? 4 : 0), t, k ? 22 : 31, k || o.rot && o.rot[y + "," + x] ? ROT : INK); }); });
   for (const [y, x] of o.streich || []) g += `<path d="M${(x + 1.22) * c} ${(y + 1.3) * c}L${(x + 1.78) * c} ${(y + .7) * c}" stroke="${ROT}" stroke-width="3"/>`;
   for (const [y, a, b] of o.strich || []) g += `<path d="M${(a + 1) * c} ${(y + 1.5) * c}H${(b + 2) * c}" stroke="${INK}" stroke-width="3.500"/>`;
+  for (const [y1, x1, y2, x2] of o.bogen || []) { const p = [(x1 + 1.22) * c, (y1 + .95) * c], q = [(x2 + 1.72) * c, (y2 + .95) * c], m = [q[0] + 4, p[1] + 2], w = Math.atan2(q[1] - m[1], q[0] - m[0]), sp = (d, l) => [q[0] - l * Math.cos(w + d), q[1] - l * Math.sin(w + d)].map(v => v.toFixed(1)).join(" ");
+    g += `<path d="M${p[0]} ${p[1]}Q${m[0]} ${m[1]} ${q[0]} ${q[1]}" fill="none" stroke="${ROT}" stroke-width="2.500" stroke-linecap="round"/><path d="M${sp(.5, 11)}L${q[0]} ${q[1]}L${sp(-.5, 11)}" fill="none" stroke="${ROT}" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>`; }   // Übertrag-Pfeil
+  for (const [x, a, b] of o.pfeil || []) { const X = (x + 1.5) * c, u = (b + .62) * c; g += `<path d="M${X} ${(a + 1.38) * c}V${u - 6}" stroke="${ROT}" stroke-width="2.500" stroke-dasharray="6 5"/><path d="M${X - 7} ${u - 10}L${X} ${u}L${X + 7} ${u - 10}" fill="none" stroke="${ROT}" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>`; }
   return bild(w, h, g, "Rechnung auf Kästchenpapier");
 }
 

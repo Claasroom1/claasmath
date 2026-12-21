@@ -19,12 +19,20 @@ const neueZahl=()=>Math.floor(Math.random()*4294967296);
 function erklaerung(T){
   let weg=0, saat=null, k=0, Z; const bue=el("div",{class:"buehne"}), kopf=el("h3"), nr=el("p",{class:"nr"}), text=el("p",{class:"text","aria-live":"polite"}), zeile=el("p",{class:"zeile"}), pkt=el("div",{class:"punkte","aria-hidden":"true"});
   const zur=el("button",{type:"button",onclick:()=>{k--;zeig();}},"Zurück"), vor=el("button",{type:"button",class:"haupt",onclick:()=>{ if(k<Z.schritte.length-1){k++;zeig();} else {k=0;zeig();} }}), neu=el("button",{type:"button",onclick:()=>{saat=neueZahl();lade();}},"Anderes Beispiel");
-  let geoSvg=null;
-  const zeig=()=>{ const s=Z.schritte[k]; nr.textContent=`Schritt ${k+1} von ${Z.schritte.length}`; text.replaceChildren(...satz(s.t)); zeile.hidden=!s.z; zeile.replaceChildren(...(s.z?s.z.split(/  \|  |  (?=und |also )/).map(x=>el("span",{class:"stueck"},satz(x))):[]));
+  let geoSvg=null, alt=-1;
+  // Neues im Schritt nacheinander einblenden: Linien werden gezeichnet, alles andere taucht auf.
+  const teile=s=>{ let e=s; while(e.children.length===1&&e.firstElementChild.tagName==="g"&&!e.firstElementChild.hasAttribute("transform")) e=e.firstElementChild; return [...e.children]; };
+  const schluessel=e=>e.outerHTML.replace(/ (fill|class)="[^"]*"/g,"");
+  const animiere=(neuS,altHtml)=>{ const d=document.createElement("div"); d.innerHTML=altHtml; const a=d.querySelector("svg"); if(!a) return; const da=new Map(); teile(a).forEach(e=>{ const q=schluessel(e); da.set(q,(da.get(q)||0)+1); });
+    const neue=teile(neuS).filter(e=>!e.classList.contains("eigen")).filter(e=>{ const q=schluessel(e), n=da.get(q)||0; if(n){ da.set(q,n-1); return false; } return true; }); if(!neue.length||neue.length>160) return;
+    const lage=new Map(neue.map(e=>{ let r={y:0,x:0}; try{ r=e.getBBox(); }catch(_){} return [e,[Math.round(r.y/12),r.x]]; })); neue.sort((p,q)=>lage.get(p)[0]-lage.get(q)[0]||lage.get(p)[1]-lage.get(q)[1]);
+    const takt=Math.min(140,1100/neue.length); neue.forEach((e,i)=>{ const linie=e.tagName==="path"&&!e.getAttribute("stroke-dasharray")&&(!e.getAttribute("fill")||e.getAttribute("fill")==="none")&&e.getAttribute("stroke");
+      if(linie){ e.setAttribute("pathLength","1"); e.classList.add("zieh"); } else e.classList.add(e.hasAttribute("transform")?"blende":"auf"); e.style.animationDelay=Math.round(150+i*takt)+"ms"; }); };
+  const zeig=()=>{ const s=Z.schritte[k], vorwaerts=k===alt+1&&k>0; alt=k; nr.textContent=`Schritt ${k+1} von ${Z.schritte.length}`; text.replaceChildren(...satz(s.t)); zeile.hidden=!s.z; zeile.replaceChildren(...(s.z?s.z.split(/  \|  |  (?=und |also )/).map(x=>el("span",{class:"stueck"},satz(x))):[]));
     pkt.replaceChildren(...Z.schritte.map((_,i)=>el("i",{class:i<=k?"an":""}))); zur.disabled=!k; vor.textContent=k<Z.schritte.length-1?"Weiter":"Von vorn";
     if(T.gruppe==="geometrie"&&T.id!=="rechteck"){ if(!geoSvg){ geoSvg=svg(papier(`<g class="inhalt"></g><g class="geoteil">${GEO}</g>`,"Zeichnung",!Z.schritte.some(q=>q.geo))); bue.replaceChildren(geoSvg); } geoSvg.querySelector(".inhalt").innerHTML=s.bild; const g=geoSvg.querySelector(".geoteil"), [x,y,w]=s.geo||[7,21,0]; g.style.transform=`translate(${x}px,${y}px) rotate(${w}deg)`; }
-    else { geoSvg=null; bue.replaceChildren(s.dom?s.dom():svg(s.bild)); } };
-  const lade=()=>{ Z=T.zeig(saat===null?null:wuerfel(saat),weg); k=0; geoSvg=null; kopf.replaceChildren(...satz(Z.kopf)); zeig(); };
+    else { geoSvg=null; if(s.dom) bue.replaceChildren(s.dom()); else { const n=svg(s.bild); bue.replaceChildren(n); if(vorwaerts) animiere(n,Z.schritte[k-1].bild||""); } } };
+  const lade=()=>{ Z=T.zeig(saat===null?null:wuerfel(saat),weg); k=0; alt=0; geoSvg=null; kopf.replaceChildren(...satz(Z.kopf)); zeig(); };
   const wege=T.wege?el("div",{class:"wege",role:"group","aria-label":"Schreibweise"},T.wege.map((n,i)=>el("button",{type:"button","aria-pressed":String(!i),onclick:e=>{ weg=i; for(const b of e.currentTarget.parentNode.children) b.setAttribute("aria-pressed",String(b===e.currentTarget)); lade(); }},n))):null;
   lade(); return el("section",{id:"erklaerung"},el("h2",{},"So geht es"),wege,el("div",{class:"erkl"},bue,el("div",{class:"sagen"},kopf,nr,text,zeile,pkt,el("div",{class:"fuss"},zur,vor,neu))),
     el("div",{class:"merk"},el("div",{class:"kern"},el("h3",{},"Merke"),el("ul",{},T.merke.map(m=>el("li",{},satz(m))))),el("div",{},el("h3",{},"Achtung, häufiger Fehler"),el("ul",{},T.achtung.map(m=>el("li",{},satz(m))))),el("div",{},el("h3",{},"Wörter"),el("dl",{},T.woerter.flatMap(([a,b])=>[el("dt",{},satz(a)),el("dd",{},satz(b))])))));
@@ -43,8 +51,10 @@ function uebung(T,st){
   box.append(el("div",{},links,melde,weg,el("div",{class:"tun"},pr,tipp,loes,neu)),tasten); lade();
   return el("section",{id:"ueben"},el("h2",{},"Üben"),el("div",{class:"stufen"},stufen,zahl),box,el("div",{class:"neben"},zk,el("a",{class:"knopf",href:TAFEL,target:"_blank",rel:"noopener"},"Schüler-Tafel öffnen"),el("a",{class:"knopf",href:"aufgabenblatt.html#"+T.id},"Aufgaben ausdrucken")),z);
 }
+const TAFELMODUS=new URLSearchParams(location.search).has("tafel");
 function start(){
   const [id,wo,stufe]=decodeURIComponent(location.hash.slice(1)).split("/"), T=THEMEN.find(t=>t.id===id)||THEMEN[0], i=THEMEN.indexOf(T), g=GRUPPEN.find(g=>g[0]===T.gruppe), v=THEMEN[i-1], n=THEMEN[i+1]; document.title=T.titel+" – Claasmath"; document.documentElement.style.setProperty("--farbe",g[2]);
+  if(TAFELMODUS){ document.body.classList.add("tafel"); $("seite").replaceChildren(el("main",{class:"innen"},el("h1",{},T.titel),erklaerung(T))); return; }   // in der Tafel-App: nur die Erklärung
   const spr=(t,z)=>el("a",{class:"knopf",href:`#${T.id}/${z}`,onclick:e=>{ e.preventDefault(); $(z).scrollIntoView(); }},t);
   $("seite").replaceChildren(menue(wo==="ueben"?"ueben.html":"erklaeren.html"),
     el("main",{class:"innen"},el("div",{class:"titel"},el("h1",{},T.titel),el("p",{},satz(T.kurz)),el("div",{class:"sprung"},el("a",{class:"knopf",href:(wo==="ueben"?"ueben":"erklaeren")+".html#"+g[0]},"‹ "+g[1]),spr("So geht es","erklaerung"),spr("Üben","ueben"))),erklaerung(T),uebung(T,[1,2,3].includes(+stufe)?+stufe:1),
