@@ -26,16 +26,18 @@
   .drin{display:flex;flex-direction:column;gap:10px;padding:18px 20px 20px;flex:1} .drin h3{font-size:1.5rem} .angabe{color:var(--grau);font-size:1rem;line-height:1.4} .angabe b{color:var(--tinte)}
   .tun{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:8px}
   .tun a{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:9px;border:2px solid var(--tinte);font-weight:700;text-decoration:none;color:var(--tinte)} .tun a.los{background:var(--gelb)} .tun a:hover{background:var(--tinte);color:#fff}
-  .bald{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px;margin-top:24px}
-  .plan{display:flex;gap:16px;align-items:center;padding:14px 16px;border:2px dashed #9db4c4;border-radius:14px} .plan svg{width:76px;height:76px;flex:none} .plan h3{font-size:1.2rem} .plan p{color:var(--grau);font-size:1rem}
+  .gruppen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:30px 28px;margin-top:22px;align-items:start}
+  .gruppe{border-top:4px solid var(--f);padding-top:12px} .gkopf{display:flex;gap:12px;align-items:center;margin-bottom:6px} .gkopf svg{width:46px;height:46px;flex:none} .gkopf h3{font-size:1.35rem}
+  .gruppe ul{list-style:none;margin:0;padding:0} .gruppe li a{display:block;padding:9px 6px;margin:0 -6px;border-bottom:1px solid var(--kaestchen);text-decoration:none;color:var(--tinte);line-height:1.3} .gruppe li a b{display:block;font-weight:700;text-decoration:underline;text-decoration-color:var(--f);text-underline-offset:3px} .gruppe li a span{color:var(--grau);font-size:.95rem} .gruppe li a:hover{background:#e6eff5}
+  section>.tun{margin-top:20px;padding:0}
   footer{margin-top:48px;border-top:1px solid var(--kaestchen);padding:20px 0 32px;color:var(--grau);font-size:1rem}
 </style>
 </head>
 <body>
-<header class="heft"><div class="innen"><h1 id="name"></h1><p><span>Mathe für Jahrgang 5 und 6: knobeln, üben, spielen.</span></p></div></header>
+<header class="heft"><div class="innen"><h1 id="name"></h1><p><span>Mathe für Jahrgang 5 und 6: verstehen, üben, knobeln.</span></p></div></header>
 <main class="innen" id="inhalt"></main>
 <footer><div class="innen">Ohne Anmeldung. Euer Spielstand bleibt auf eurem Gerät.</div></footer>
-<script src="escape.js"></script><script src="turm.js"></script><script src="spiegelbild.js"></script><script src="kartenbild.js"></script><script src="zugbild.js"></script><script src="kubusbild.js"></script><script src="kuechebild.js"></script>
+<script src="escape.js"></script><script src="turm.js"></script><script src="spiegelbild.js"></script><script src="kartenbild.js"></script><script src="zugbild.js"></script><script src="kubusbild.js"></script><script src="kuechebild.js"></script><script src="lernen.js"></script><script src="themen-rechnen.js"></script><script src="themen-brueche.js"></script><script src="themen-geometrie.js"></script><script src="themen-koerper.js"></script>
 <script>
 "use strict";
 // ---------- Schriftzug, mit Zirkel und Lineal auf Kästchen gebaut ----------
@@ -47,7 +49,7 @@ const BUCH={C:[6,"M5.97 -5.97A3.5 3.5 0 1 0 5.97 -1.03",[3.5,-3.5,3.5]],l:[0,"M0
     z+=`<path class="zug" pathLength="1" style="animation-delay:${n*90}ms;stroke:${f}" d="${d}" transform="translate(${x} 0)"/>`; x+=b+1.9; n++; }
   const w=x-1.9; $("name").append(svg(`<svg viewBox="-1 -8.2 ${w+2} 9.6" role="img" aria-label="Claasmath"><path d="M-1 0H${w+1}M-1 -4H${w+1}M-1 -7H${w+1}" stroke="var(--blau)" stroke-width=".07" stroke-dasharray=".5 .3" fill="none"/><g fill="none" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">${z}</g><g fill="none" stroke="var(--gelb)" stroke-width=".13">${hilf}</g></svg>`)); })();
 // ---------- Inhalte: Neues = neue Zeile. Ohne „datei“ erscheint es als geplant. Leere Bereiche bleiben unsichtbar. ----------
-const BEREICHE=[["escape","Escape-Rooms","Rätsel lösen, Schlösser öffnen, entkommen. Zu zweit am Tablet oder mit der ganzen Klasse an der Tafel."],["ueben","Üben","Hier entstehen kurze Übungen, die ihr sofort selbst prüfen könnt."],["spiele","Spiele","Schnelle Runden für zwischendurch."]];
+const BEREICHE=[["escape","Escape-Rooms","Rätsel lösen, Schlösser öffnen, entkommen. Zu zweit am Tablet oder mit der ganzen Klasse an der Tafel."],["spiele","Spiele","Schnelle Runden für zwischendurch."]];
 const INHALTE=[
   {bereich:"escape",titel:"Der Nachtexpress",datei:"nachtexpress.html",jg:"Jahrgang 5",thema:"Addition und Subtraktion",dauer:"30 bis 45 Minuten",text:"Mitten im Gebirge bleibt der Zug im Schnee stehen. Stellt ihr die Signale rechtzeitig auf Grün?",bild:()=>zugBild({karte:true})},
   {bereich:"escape",titel:"Das Spiegelkabinett",datei:"spiegelkabinett.html",jg:"Jahrgang 5",thema:"Spiegeln und Spiegelachsen",dauer:"30 bis 45 Minuten",text:"Der Jahrmarkt schließt, und ihr seid eingesperrt. Nur wer Spiegelbilder durchschaut, findet hinaus.",bild:()=>spiegelBild({karte:true})},
@@ -55,16 +57,20 @@ const INHALTE=[
   {bereich:"escape",titel:"Licht im Nebel",datei:"licht-im-nebel.html",jg:"Jahrgang 6",thema:"Bruchrechnen",dauer:"30 bis 45 Minuten",text:"Der Leuchtturm ist dunkel, und die Fähre kommt. Schafft ihr es rechtzeitig nach oben?",bild:()=>turmBild({karte:true}),druck:"druck/Licht-im-Nebel.pdf"},
   {bereich:"escape",titel:"Die Zauberküche",datei:"zauberkueche.html",jg:"Jahrgang 6",thema:"Brüche multiplizieren und dividieren",dauer:"30 bis 45 Minuten",text:"Klein wie Mäuse nach einem Löffel Zaubertrank! Könnt ihr den Gegentrank richtig mischen?",bild:()=>kuecheBild({karte:true})},
   {bereich:"escape",titel:"Raumstation Kubus",datei:"raumstation-kubus.html",jg:"Jahrgang 6",thema:"Würfel und Quader",dauer:"30 bis 45 Minuten",text:"Stromausfall hoch über der Erde. Bringt ihr die Station wieder in Gang und findet das Codewort?",bild:()=>kubusBild({karte:true})},
-  {bereich:"ueben",titel:"Bruchrechnen",bild:()=>`<svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="33" fill="#fff" stroke="#16324a" stroke-width="3"/><path d="M38 38V5A33 33 0 1 1 5 38Z" fill="#ffc53d" stroke="#16324a" stroke-width="3" stroke-linejoin="round"/><path d="M38 38V71M38 38H71" stroke="#16324a" stroke-width="3"/></svg>`},
-  {bereich:"ueben",titel:"Einmaleins",bild:()=>`<svg viewBox="0 0 76 76" aria-hidden="true">${Array.from({length:20},(_,i)=>`<circle cx="${8+i%5*15}" cy="${15+Math.floor(i/5)*15.500}" r="5.500" fill="${i%5<3?"#cf3b30":"#2f77a8"}"/>`).join("")}</svg>`},
-  {bereich:"ueben",titel:"Geometrie",bild:()=>`<svg viewBox="0 0 76 76" aria-hidden="true"><path d="M4 58H72L38 24Z" fill="#cfe6f2" stroke="#16324a" stroke-width="3" stroke-linejoin="round"/><path d="M38 24V58M14 58v-6M22 58v-6M30 58v-6M46 58v-6M54 58v-6M62 58v-6" stroke="#16324a" stroke-width="2"/></svg>`},
 ];
+const ZEICHEN={rechnen:`<svg viewBox="0 0 76 76" aria-hidden="true">${Array.from({length:20},(_,i)=>`<circle cx="${8+i%5*15}" cy="${15+Math.floor(i/5)*15.500}" r="5.500" fill="${i%5<3?"#cf3b30":"#2f77a8"}"/>`).join("")}</svg>`,
+  brueche:`<svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="33" fill="#fff" stroke="#16324a" stroke-width="3"/><path d="M38 38V5A33 33 0 1 1 5 38Z" fill="#ffc53d" stroke="#16324a" stroke-width="3" stroke-linejoin="round"/><path d="M38 38V71M38 38H71" stroke="#16324a" stroke-width="3"/></svg>`,
+  geometrie:`<svg viewBox="0 0 76 76" aria-hidden="true"><path d="M4 58H72L38 24Z" fill="#cfe6f2" stroke="#16324a" stroke-width="3" stroke-linejoin="round"/><path d="M38 24V58M14 58v-6M22 58v-6M30 58v-6M46 58v-6M54 58v-6M62 58v-6" stroke="#16324a" stroke-width="2"/></svg>`,
+  koerper:`<svg viewBox="0 0 76 76" aria-hidden="true"><g stroke="#16324a" stroke-width="3" stroke-linejoin="round"><path d="M38 6 68 22 38 38 8 22Z" fill="#e3f0fa"/><path d="M8 22 38 38V71L8 55Z" fill="#a9cbe4"/><path d="M68 22 38 38V71L68 55Z" fill="#6d9bc2"/></g></svg>`};
 const karte=r=>el("article",{class:"karte"},el("a",{class:"bild",href:r.datei,tabindex:"-1","aria-hidden":"true"},svg(r.bild())),
   el("div",{class:"drin"},el("h3",{},r.titel),el("p",{class:"angabe"},el("b",{},r.jg),`, ${r.thema}`,el("br"),`${r.dauer}, drei Stufen`),el("p",{},r.text),
-    el("div",{class:"tun"},el("a",{class:"los",href:r.datei,"aria-label":r.titel+" spielen"},"Spielen"),r.druck?el("a",{href:r.druck,download:""},"Zum Ausdrucken (PDF)"):"")));
-const plan=r=>el("div",{class:"plan"},svg(r.bild()),el("div",{},el("h3",{},r.titel),el("p",{},"in Arbeit")));
-for(const [k,titel,dazu] of BEREICHE){ const l=INHALTE.filter(r=>r.bereich===k), da=l.filter(r=>r.datei), bald=l.filter(r=>!r.datei); if(!l.length) continue;
-  const s=el("section",{id:k},el("h2",{},titel),el("p",{class:"dazu"},dazu)); if(da.length) s.append(el("div",{class:"karten"},...da.map(karte))); if(bald.length) s.append(el("div",{class:"bald"},...bald.map(plan))); $("inhalt").append(s); }
+    el("div",{class:"tun"},el("a",{class:"los",href:r.datei,"aria-label":r.titel+" spielen"},"Spielen"),el("a",{href:"thema.html#"+THEMEN.find(t=>t.raum+".html"===r.datei).id,"aria-label":"Für "+r.titel+" üben"},"Dafür üben"),r.druck?el("a",{href:r.druck,download:""},"Zum Ausdrucken (PDF)"):"")));
+for(const [k,titel,dazu] of BEREICHE){ const l=INHALTE.filter(r=>r.bereich===k); if(!l.length) continue; $("inhalt").append(el("section",{id:k},el("h2",{},titel),el("p",{class:"dazu"},dazu),el("div",{class:"karten"},...l.map(karte)))); }
+// ---------- Erklären und Üben: Die Liste kommt aus den Themendateien ----------
+$("inhalt").append(el("section",{id:"lernen"},el("h2",{},"Erklären und Üben"),el("p",{class:"dazu"},"Jedes Thema Schritt für Schritt, danach immer neue Aufgaben. Ihr könnt sie sofort prüfen oder ausdrucken."),
+  el("div",{class:"tun"},el("a",{class:"los",href:"aufgabenblatt.html"},"Aufgabenblatt erstellen"),el("a",{href:TAFEL,target:"_blank",rel:"noopener"},"Schüler-Tafel öffnen")),
+  el("div",{class:"gruppen"},...GRUPPEN.map(([id,name,f])=>el("div",{class:"gruppe",style:"--f:"+f},el("div",{class:"gkopf"},svg(ZEICHEN[id]),el("h3",{},name)),el("ul",{},...THEMEN.filter(t=>t.gruppe===id).map(t=>el("li",{},el("a",{href:"thema.html#"+t.id},el("b",{},t.titel),el("span",{},satz(t.kurz)))))))))));
+if(location.hash&&$(location.hash.slice(1))) $(location.hash.slice(1)).scrollIntoView({behavior:"instant"});
 </script>
 </body>
 </html>

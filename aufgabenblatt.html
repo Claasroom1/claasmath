@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Aufgabenblatt – Claasmath</title>
+<link rel="stylesheet" href="lernen.css">
+<style>
+  .wahlteil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 26px} .wahlteil h3{font-size:1.1rem;border-bottom:3px solid var(--f);padding-bottom:5px;margin-bottom:6px} .wahlteil label,.einst label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;line-height:1.25} input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--tinte)}
+  .einst{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-top:20px} .einst>div{display:flex;gap:8px;align-items:center} select{font:inherit;min-height:48px;padding:4px 10px;border:2px solid var(--tinte);border-radius:9px;background:#fff;color:inherit}
+  .blatter{overflow-x:auto;background:#dfe7ed;padding:24px 12px;margin-top:20px} .a4{width:21cm;min-height:29.7cm;margin:0 auto 22px;background:#fff;padding:1.5cm 1.6cm 1.4cm;color:#000;font-size:12.500pt;line-height:1.45;box-shadow:0 1px 6px #0003}
+  .oben{display:flex;gap:.8cm;align-items:flex-end;font-size:11pt} .oben span{white-space:nowrap} .oben i{flex:1;border-bottom:1px solid #000;height:1em} .a4 h1{font-size:19pt;margin:.5cm 0 .3cm;display:flex;justify-content:space-between;gap:1cm} .a4 h2{font-size:14pt;margin:.55cm 0 .1cm;break-after:avoid} .a4 .gr>p{font-weight:700;margin:.25cm 0 .15cm;break-after:avoid;break-inside:avoid}
+  .liste{display:grid;gap:.35cm .8cm} .auf{break-inside:avoid;display:grid;grid-template-columns:.75cm minmax(0,1fr);align-items:start} .auf>b{font-weight:600;line-height:2.1} .auf .f{line-height:2.1;font-size:13.500pt} .auf .b svg{display:block;width:100%;max-width:7.200cm;height:auto} .auf .b svg.aus,.auf .b svg.mm{max-width:none;border:1px solid #c9d3da} .auf .b svg.aus{width:9cm;height:7cm} .zwei .auf .b svg.aus,.zwei .auf .b svg.mm{width:100%!important;height:auto!important}
+  .luecke{display:inline-block;border-bottom:1.500px solid #000;min-width:1.7cm;height:1em;vertical-align:baseline} .luecke.kl{min-width:.75cm;border:1.500px solid #000;height:.75cm;vertical-align:middle} .luecke.zahlen{min-width:2.6cm} .krz{display:inline-block;width:11px;height:11px;border:1.500px solid #000;margin-right:6px} .opt{display:flex;flex-wrap:wrap;gap:.1cm .7cm} .opt.bi{display:grid;grid-template-columns:repeat(3,1fr);gap:.2cm} .opt.bi svg{max-width:4.200cm!important} .opt.bi div{text-align:center}
+  .rk{border-collapse:collapse;margin:.1cm 0 .2cm} .rk td{width:.75cm;height:.75cm;border:1px solid #b9c6cf;text-align:center;font-size:14pt;padding:0;line-height:1} .rk tr:last-child td{border-top:2.500px solid #000} .rk tr.ue td{height:.5cm} .rk td.lz{border:2px solid #000} .karos{height:var(--h);background-image:linear-gradient(#c3ced6 1px,transparent 1px),linear-gradient(90deg,#c3ced6 1px,transparent 1px);background-size:.5cm .5cm;border-right:1px solid #c3ced6;border-bottom:1px solid #c3ced6;margin:.05cm 0 .2cm;width:6.500cm;max-width:100%}
+  .lsgblatt .auf .f{font-size:11pt;line-height:1.8} .lsgblatt .auf>b{line-height:1.7} .lsgblatt svg.mm{width:4.600cm!important;height:3.575cm!important} .lsg{color:#000;background:none;padding:0}
+  @media (max-width:900px){.wahlteil{grid-template-columns:repeat(2,minmax(0,1fr))}} @media (max-width:520px){.wahlteil{grid-template-columns:minmax(0,1fr)}}
+  @page{size:A4;margin:1.4cm 1.6cm} @media print{.nurschirm{display:none!important} body{background:#fff} .blatter{padding:0;margin:0;background:none;overflow:visible} .a4{width:auto;min-height:0;margin:0;padding:0;box-shadow:none} .a4+.a4{break-before:page} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="kopf nurschirm"><div class="innen"><a href="index.html#lernen">‹ Alle Themen</a><nav><a id="tafel" target="_blank" rel="noopener">Schüler-Tafel</a></nav></div></header>
+<main class="innen nurschirm">
+  <div class="titel"><h1>Aufgabenblatt</h1><p>Themen auswählen, neue Aufgaben würfeln, ausdrucken.</p></div>
+  <div class="wahlteil" id="themen"></div>
+  <div class="einst"><div role="group" aria-label="Schwierigkeit" id="stufen"></div><label>Aufgaben je Thema <select id="anzahl"><option>4</option><option selected>6</option><option>8</option><option>12</option></select></label><label><input type="checkbox" id="loesung" checked> Lösungsblatt dazu</label></div>
+  <div class="einst"><button type="button" id="neu">Neue Aufgaben</button><button type="button" id="druck" class="haupt">Drucken</button><span id="hinweis" role="status"></span></div>
+</main>
+<div class="blatter"><div class="a4" id="blatt"></div><div class="a4 lsgblatt" id="lsg"></div></div>
+<script src="escape.js"></script><script src="lernen.js"></script><script src="themen-rechnen.js"></script><script src="themen-brueche.js"></script><script src="themen-geometrie.js"></script><script src="themen-koerper.js"></script>
+<script>
+"use strict";
+$("tafel").href=TAFEL; // Adresse: #themen/stufe/anzahl/nummer – damit lässt sich jedes Blatt wieder aufrufen
+const [h0,h1,h2,h3]=location.hash.slice(1).split("/"), da0=(h0||"").split(",").filter(i=>THEMEN.some(t=>t.id===i)); let stufe=/^[0-3]$/.test(h1)?+h1:1, nr=/^\d{4}$/.test(h3)?+h3:1000+Math.floor(Math.random()*9000), wahl=new Set(da0.length?da0:["bruch-plus"]); if(["4","6","8","12"].includes(h2)) $("anzahl").value=h2; onhashchange=()=>location.reload();
+for(const [id,name,f] of GRUPPEN) $("themen").append(el("div",{style:"--f:"+f},el("h3",{},name),THEMEN.filter(t=>t.gruppe===id).map(t=>{ const c=el("input",{type:"checkbox",onchange:()=>{ c.checked?wahl.add(t.id):wahl.delete(t.id); bau(); }}); c.checked=wahl.has(t.id); return el("label",{},c,t.titel); })));
+const sk=[["★",1],["★★",2],["★★★",3],["gemischt",0]].map(([t,s])=>el("button",{type:"button","aria-pressed":String(s===stufe),onclick:e=>{ stufe=s; sk.forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget))); bau(); }},t)); $("stufen").append(...sk);
+const buch=i=>"abcdefghijklmnopqrstuvwxyz"[i]+")", lk=a=>klein=>el("span",{class:"luecke"+(klein?" kl":a.l.some(x=>typeof x==="number"&&x>999)?" zahlen":"")});
+const karos=h=>el("div",{class:"karos",style:`--h:${h}cm`});
+function druckAufgabe(a){ const t=[];
+  if(a.szene) t.push(el("div",{class:"b"},svg(druckbild(a.szene.bild)))); else if(a.bild) t.push(el("div",{class:"b"},svg(a.bild)));
+  if(a.art==="spalten") t.push(el("table",{class:"rk"},a.raster.flatMap((z,y)=>[y===a.raster.length-1?el("tr",{class:"ue"},[...z].map(()=>el("td"))):null,el("tr",{},[...z].map(c=>el("td",{class:c==="▢"&&!/^\s*▢+$/.test(z)?"lz":""},c==="▢"?"":c)))])));
+  else if(a.frage) t.push(el("div",{class:"f"},satz(a.frage,lk(a))));
+  if(a.optionen) t.push(el("div",{class:"opt"+(a.bilder?" bi":"")},a.optionen.map((o,i)=>a.bilder?el("div",{},svg(o),"ABCDEFGHI"[i]):el("span",{},el("i",{class:"krz"}),satz(o)))));
+  if(a.rechne) t.push(karos(a.rechne*.5+.5)); return t; }
+function druckLoesung(a){ if(a.art==="zeichnen") return [el("div",{class:"b"},svg(druckbild(a.szene.bild+a.loesBild)))]; if(a.art==="spalten") return [el("div",{class:"f"},a.weg[0])]; if(a.optionen) return [el("div",{class:"f"},a.bilder?[].concat(a.l).map(i=>"ABCDEFGHI"[i]).join(", "):satz([].concat(a.l).map(i=>a.optionen[i]).join(", ")))]; return [el("div",{class:"f"},loesungsSatz(a))]; }
+// Maßstabsgetreu bleibt alles, wo gemessen oder in cm gezeichnet wird. Der Rest passt zu zweit nebeneinander.
+const frei=a=>!a.szene||!/cm|Miss|Wie lang|Abstand|piegel|piegle/.test(a.auftrag+(a.papierAuftrag||"")+(a.frage||""));
+function spalten(l,lsg){ if(lsg) return l.some(x=>x.breit)?2:3; if(l.some(x=>x.bilder||!frei(x))) return 1; if(l.some(x=>x.szene||x.breit||x.bild||x.rechne||x.art==="spalten"||x.art==="wahl")) return 2; return l.some(x=>x.l.length>1||x.frage.replace(/[{}*]/g,"").length>22)?2:3; }
+function bau(){
+  const n=+$("anzahl").value, T=THEMEN.filter(t=>wahl.has(t.id)), kopf=(t,lsg)=>[lsg?el("div",{class:"oben"},el("i",{style:"border:0"}),el("span",{class:"nr"},"Nr. "+nr)):el("div",{class:"oben"},el("span",{},"Name:"),el("i"),el("span",{},"Datum:"),el("i",{style:"flex:.4"}),el("span",{class:"nr"},"Nr. "+nr)),el("h1",{},t,el("span",{},stufe?STERNE[stufe]:""))]; history.replaceState(null,"","#"+T.map(t=>t.id).join(",")+`/${stufe}/${n}/${nr}`); $("hinweis").textContent=T.length?`Blatt Nr. ${nr}`:"Wähle mindestens ein Thema aus."; $("druck").disabled=!T.length;
+  const titel=T.length===1?T[0].titel:"Aufgabenblatt", B1=kopf(titel), B2=kopf("Lösungen: "+titel,1);
+  T.forEach((t,ti)=>{ const r=wuerfel(nr*7919+THEMEN.indexOf(t)*104729+stufe*31), da=new Set(), l=[]; for(let i=0,v=0;i<n&&v<400;v++){ const s=stufe||1+Math.floor(i*3/n), a=t.aufgabe(s,r), k=a.auftrag+(a.frage||"")+(a.bild||"")+(a.szene?a.szene.bild:"")+(a.raster||"")+(a.optionen||""); if(da.has(k)&&v<200) continue; da.add(k); l.push(a); i++; }
+    const gr=new Map(); l.forEach(a=>{ const k=a.papierAuftrag||a.auftrag; if(!gr.has(k)) gr.set(k,[]); gr.get(k).push(a); }); if(T.length>1){ B1.push(el("h2",{},t.titel)); B2.push(el("h2",{},t.titel)); }
+    let i=0; const einzeln=gr.size>n/2&&gr.size>2; if(einzeln){ const zeile=(f,L)=>el("div",{class:"liste"+(!L&&l.every(frei)?" zwei":""),style:`grid-template-columns:repeat(${L?3:l.every(frei)?2:1},minmax(0,1fr))`},l.map((a,j)=>el("div",{class:"auf"},el("b",{},buch(j)),el("div",{},L?"":el("div",{style:"line-height:2.1"},satz(a.papierAuftrag||a.auftrag)),f(a))))); B1.push(zeile(druckAufgabe)); B2.push(zeile(druckLoesung,1)); return; }
+    for(const [k,g] of gr){ const i0=i, teil=(f,L)=>el("div",{class:"gr"},L?"":el("p",{},satz(k)),el("div",{class:"liste"+(!L&&g.every(frei)?" zwei":""),style:`grid-template-columns:repeat(${spalten(g,L)},minmax(0,1fr))`},g.map((a,j)=>el("div",{class:"auf"},el("b",{},buch(i0+j)),el("div",{},f(a)))))); B1.push(teil(druckAufgabe)); B2.push(teil(druckLoesung,1)); i+=g.length; } });
+  $("blatt").replaceChildren(...B1.filter(Boolean)); $("lsg").replaceChildren(...B2.filter(Boolean)); $("lsg").hidden=!$("loesung").checked;
+}
+$("anzahl").onchange=$("loesung").onchange=bau; $("neu").onclick=()=>{ nr=1000+Math.floor(Math.random()*9000); bau(); }; $("druck").onclick=()=>print(); bau();
+</script>
+</body>
+</html>
