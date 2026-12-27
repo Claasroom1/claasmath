@@ -14,7 +14,7 @@
 "use strict";
 document.body.prepend(menue("ueben.html")); document.body.append(fusszeile());
 $("inhalt").append(el("div",{class:"kopfzeile"},el("h1",{},"Üben"),el("p",{},"Wähle ein Thema und wie schwer es sein soll. Es kommen immer neue Aufgaben.")),
-  el("div",{class:"papierband"},zeichen(MENUE[4][2]),el("p",{},el("b",{},"Lieber auf Papier?"),"Stelle ein eigenes Blatt zusammen, mit Lösungen."),el("a",{class:"knopf",href:"aufgabenblatt.html"},"Aufgabenblatt erstellen")));
+  el("div",{class:"papierband"},zeichen(MENUE.find(m=>m[0]==="aufgabenblatt.html")[2]),el("p",{},el("b",{},"Lieber auf Papier?"),"Stelle ein eigenes Blatt zusammen, mit Lösungen."),el("a",{class:"knopf",href:"aufgabenblatt.html"},"Aufgabenblatt erstellen")));
 gruppenSeite($("inhalt"),"uebungen",T=>el("article",{class:"uebung"},el("h3",{},T.titel),el("div",{},[1,2,3].map(s=>el("a",{href:`thema.html#${T.id}/ueben/${s}`,"aria-label":`${T.titel}, ${["","leichter","mittel","knifflig"][s]}`},STERNE[s])))));
 </script>
 </body>
