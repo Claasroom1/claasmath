@@ -8,7 +8,7 @@
 .menue nav a:hover{background:#d9e5ed} .menue nav a[aria-current]{background:var(--tinte);color:#fff}
 .menue .tafel{display:flex;align-items:center;gap:8px;min-height:48px;font-size:1.02rem;font-weight:650;white-space:nowrap} .menue .tafel svg{width:24px;height:24px} .menue .tafel:hover{text-decoration:underline;text-underline-offset:4px}
 @media (max-width:1080px){.menue nav a{padding:0 12px;gap:7px;font-size:.97rem} .menue .tafel span{display:none} .menue .tafel{width:48px;justify-content:center} .menue .mi{gap:12px}}
-@media (max-width:820px){.menue{position:static} .menue .mi{flex-wrap:wrap;padding:6px 12px 10px} .menue nav{order:3;width:100%} .menue nav a{flex:1 1 auto;justify-content:center}}
+@media (max-width:940px){.menue{position:static} .menue .mi{flex-wrap:wrap;padding:6px 12px 10px} .menue nav{order:3;width:100%} .menue nav a{flex:1 1 auto;justify-content:center}}
 @media (max-width:620px){.menue nav{gap:0} .menue nav a{flex-direction:column;gap:3px;padding:7px 3px;font-size:12.500px;letter-spacing:-.015em} .menue nav svg{width:26px;height:26px}}
 
 .seite{max-width:1320px;margin:0 auto;padding:0 24px 56px} .seite h1{font-size:clamp(2.1rem,4.6vw,3.3rem);letter-spacing:-.025em} .kopfzeile{padding:44px 0 26px} .kopfzeile p{color:var(--grau);font-size:1.2rem;margin-top:10px;max-width:68ch}
@@ -71,8 +71,12 @@ body.nacht{background:#0b1823;color:#eef4f8} .nacht .menue{background:#0b1823f2;
 .spielk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);background:#fff;border:2px solid var(--tinte);border-radius:26px;overflow:hidden;align-items:center} .spielk .drin{padding:24px 28px;display:grid;gap:10px;justify-items:start} .spielk .bild{align-self:stretch;background:#3d2f52;display:flex;align-items:center} .spielk h2{font-size:1.9rem} .spielk .jg{font-weight:650;color:#1c5f8d} .spielk ol{margin:0;padding-left:1.3em;line-height:1.6} .spielk li a{color:inherit;text-underline-offset:3px} .spielk .los{display:inline-flex;align-items:center;min-height:54px;padding:6px 30px;border-radius:14px;background:var(--gelb);border:2px solid var(--tinte);color:var(--tinte);font-weight:700;font-size:1.15rem;text-decoration:none} .spielk .los:hover{background:#ffd567}
 @media (max-width:900px){.spielk{grid-template-columns:minmax(0,1fr)}} @media (max-width:620px){.spieltuer{flex-direction:column;align-items:stretch} .spieltuer .schau{flex:none}} @media (prefers-reduced-motion:reduce){.spieltuer{transition:none}} @media print{.spieltuer,.spielk{display:none}}
 
-/* Menü mit sechs Punkten: auf mittleren Breiten Zeichen über dem Wort, auf dem Handy zwei Reihen */
-@media (max-width:1290px){.menue .tafel span{display:none} .menue .tafel{width:48px;justify-content:center}}
-@media (min-width:821px) and (max-width:1290px){.menue .mi{gap:12px} .menue nav a{flex-direction:column;gap:2px;padding:6px 11px;font-size:.93rem}}
-@media (min-width:621px) and (max-width:820px){.menue nav a{flex-direction:column;gap:3px;padding:6px 4px;font-size:.93rem}}
-@media (max-width:430px){.menue nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}}
+/* Menü mit sieben Punkten: auf mittleren Breiten Zeichen über dem Wort, auf dem Handy zwei Reihen */
+@media (max-width:1460px){.menue .tafel span{display:none} .menue .tafel{width:48px;justify-content:center}}
+@media (min-width:941px) and (max-width:1460px){.menue .mi{gap:12px} .menue nav a{flex-direction:column;gap:2px;padding:6px 11px;font-size:.93rem}}
+@media (min-width:621px) and (max-width:940px){.menue nav a{flex-direction:column;gap:3px;padding:6px 4px;font-size:.86rem;letter-spacing:-.01em}}
+@media (max-width:620px){.menue nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}}
+@media (max-width:374px){.menue nav a{font-size:11px;letter-spacing:-.03em;padding:7px 1px}}
+/* Info zur Checkliste */
+.soGehts{background:#e9f0f5;border-radius:20px;padding:18px 26px 20px;margin-bottom:24px} .soGehts h2{font-size:1.25rem;margin:0 0 8px} .soGehts ol{margin:0;padding-left:1.4em;display:grid;gap:6px;line-height:1.5;font-size:1.08rem;max-width:70ch} .soGehts p{margin-top:10px;color:var(--grau);line-height:1.5;max-width:74ch}
+.soGehts .wichtig{color:var(--tinte);background:#fff;border-left:5px solid var(--gelb);border-radius:0 10px 10px 0;padding:10px 16px;margin-top:14px} .kahinweis{white-space:normal}
