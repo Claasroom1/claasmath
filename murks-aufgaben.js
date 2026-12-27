@@ -56,7 +56,7 @@ const MA = (() => {
       if (n < 9 || n > 15 || Math.max(...v) < 3 || new Set(v).size < 2 || s[0] === 0) continue;
       const kante = aus([2, 3]);
       return { h, n, vorn: v, rechts: s, kante,
-        passt: g => k === 5 ? String(g) === String(h) : String(vorn(g)) === String(v) && String(rechts(g)) === String(s),
+        passt: g => String(g) === String(h),
         frage: g => { const m = summe(g.flat()); return k === 5
           ? { text: "Aus der Burg soll ein großer Würfel aus 3\u00a0·\u00a03\u00a0·\u00a03 kleinen Würfeln werden. Wie viele kleine Würfel fehlen noch?", einheit: "Würfel", l: 27 - m, tipp: `Der große Würfel braucht 3 · 3 · 3 = 27 kleine Würfel. Zähle, wie viele schon da sind, und ergänze bis 27.` }
           : { text: `Jeder kleine Würfel ist ${kante} dm lang, ${kante} dm breit und ${kante} dm hoch. Wie groß ist das Volumen deiner Burg?`, einheit: "dm³", l: m * kante ** 3, tipp: `Ein kleiner Würfel hat das Volumen ${kante} · ${kante} · ${kante} = ${kante ** 3} dm³. Zähle deine Würfel und multipliziere.` }; } };
