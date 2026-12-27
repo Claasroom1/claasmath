@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Checkliste – Claasmath</title>
+<link rel="stylesheet" href="lernen.css"><link rel="stylesheet" href="seite.css">
+</head>
+<body>
+<main class="seite" id="inhalt"></main>
+<script src="escape.js"></script><script src="lernen.js"></script><script src="themen-rechnen.js"></script><script src="themen-brueche.js"></script><script src="themen-geometrie.js"></script><script src="themen-koerper.js"></script><script src="checkliste.js"></script><script src="seite.js"></script>
+<script>
+"use strict";
+document.body.prepend(menue()); document.body.append(fusszeile());
+// Adresse: #5, #6, #5-3 (Band-Kapitel) oder ein Thema
+const kap=BUCH.map(([b,k,t,klar,test,ids])=>{ const s=el("section",{class:"kapitel"},el("h2",{},t),el("p",{class:"buch"},`Parallelo ${b}, Kapitel ${k}. Im Buch: „Klar soweit?“ Seite ${klar}, „Teste dich!“ Seite ${test}`),
+  ids.map(id=>{ const T=THEMEN.find(t=>t.id===id), a=el("article",{},el("h3",{},el("a",{href:"thema.html#"+id},T.titel)),el("p",{class:"buch"},buchText(id).join(" · ")),checkTabelle(T,stand)); a.dataset.id=id; return a; })); s.dataset.k=b+"-"+k; s.dataset.b=b; return s; });
+const st=el("p",{class:"stand",role:"status"}), wahl=el("select",{id:"kapwahl",onchange:()=>{ location.hash=wahl.value; }},el("option",{value:""},"Alle Kapitel"),[5,6].map(b=>el("optgroup",{label:"Parallelo "+b},el("option",{value:String(b)},`Alles aus Band ${b}`),BUCH.filter(x=>x[0]===b).map(x=>el("option",{value:b+"-"+x[1]},`Kapitel ${x[1]}: ${x[2]}`)))));
+function stand(){ const da=kap.filter(s=>!s.hidden).flatMap(s=>[...s.querySelectorAll("article")]).filter(a=>!a.hidden).map(a=>a.dataset.id), n=da.reduce((s,id)=>s+KANN[id].ich.length,0), z=w=>da.reduce((s,id)=>s+Object.values(HAKEN[id]||{}).filter(x=>x===w).length,0); st.textContent=`${z(1)} von ${n} kann ich, ${z(2)} muss ich noch üben.`; }
+function zeig(){ const h=decodeURIComponent(location.hash.slice(1)), id=KANN[h]?h:""; kap.forEach(s=>{ const drin=id?!!s.querySelector(`[data-id="${id}"]`):!h||s.dataset.b===h||s.dataset.k===h; s.hidden=!drin; s.querySelectorAll("article").forEach(a=>{ a.hidden=!!id&&a.dataset.id!==id; }); }); wahl.value=id?"":h; if(wahl.selectedIndex<0) wahl.value=""; stand(); }
+$("inhalt").append(el("div",{class:"kopfzeile"},el("h1",{},"Checkliste"),el("p",{class:"nurschirm"},"Was kannst du schon, was musst du noch üben? Tippe in jeder Zeile an, was für dich stimmt. Die Haken bleiben auf diesem Gerät.")),
+  el("div",{class:"checkwahl nurschirm"},el("label",{for:"kapwahl"},"Kapitel im Buch"),wahl,el("button",{type:"button",class:"haupt",onclick:()=>print()},"Drucken"),el("button",{type:"button",onclick:()=>{ if(!confirm("Alle Haken auf diesem Gerät löschen?")) return; for(const k in HAKEN) delete HAKEN[k]; hakenSichern(); document.querySelectorAll(".haken").forEach(b=>b.setAttribute("aria-pressed","false")); stand(); }},"Alle Haken löschen"),st),
+  el("p",{class:"nurdruckzeile"},"Name: ____________________________     Datum: _______________"),...kap);
+addEventListener("hashchange",()=>{ zeig(); scrollTo(0,0); }); zeig();
+</script>
+</body>
+</html>

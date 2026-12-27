@@ -9,7 +9,7 @@
 </head>
 <body>
 <div id="seite"></div>
-<script src="escape.js"></script><script src="lernen.js"></script><script src="themen-rechnen.js"></script><script src="themen-brueche.js"></script><script src="themen-geometrie.js"></script><script src="themen-koerper.js"></script><script src="seite.js"></script>
+<script src="escape.js"></script><script src="lernen.js"></script><script src="themen-rechnen.js"></script><script src="themen-brueche.js"></script><script src="themen-geometrie.js"></script><script src="themen-koerper.js"></script><script src="anwenden.js"></script><script src="checkliste.js"></script><script src="seite.js"></script>
 <script>
 "use strict";
 // Eine Seite je Thema: thema.html#kuerzen, thema.html#kuerzen/ueben
@@ -37,27 +37,32 @@ function erklaerung(T){
   lade(); return el("section",{id:"erklaerung"},el("h2",{},"So geht es"),wege,el("div",{class:"erkl"},bue,el("div",{class:"sagen"},kopf,nr,text,zeile,pkt,el("div",{class:"fuss"},zur,vor,neu))),
     el("div",{class:"merk"},el("div",{class:"kern"},el("h3",{},"Merke"),el("ul",{},T.merke.map(m=>el("li",{},satz(m))))),el("div",{},el("h3",{},"Achtung, häufiger Fehler"),el("ul",{},T.achtung.map(m=>el("li",{},satz(m))))),el("div",{},el("h3",{},"Wörter"),el("dl",{},T.woerter.flatMap(([a,b])=>[el("dt",{},satz(a)),el("dd",{},satz(b))])))));
 }
-function uebung(T,st){
-  let a, gut=0, versuche, fertig; const box=el("div",{class:"ueben"}), links=el("div"), melde=el("p",{class:"melde",role:"status"}), weg=el("div",{class:"weg",hidden:true}), zahl=el("span",{class:"zahl"});
+// art: leer = Verfahren üben, "a" = Aufgaben aus dem Alltag, "b" = Aufgaben nur mit Brüchen
+function uebung(T,st,art){
+  let vorher="", a, gut=0, versuche, fertig; const box=el("div",{class:"ueben"}), links=el("div"), melde=el("p",{class:"melde",role:"status"}), weg=el("div",{class:"weg",hidden:true}), zahl=el("span",{class:"zahl"});
   const sag=(t,k)=>{ melde.className="melde "+(k||""); melde.replaceChildren(...satz(t)); };
   const pr=el("button",{type:"button",class:"haupt",onclick:()=>pruefen()},"Prüfen"), tipp=el("button",{type:"button",onclick:()=>sag("Tipp: "+a.tipp)},"Tipp"), loes=el("button",{type:"button",onclick:()=>{ fertig=true; zeigWeg(); knoepfe(); }},"Lösung zeigen"), neu=el("button",{type:"button",onclick:()=>lade()});
-  const zeigWeg=()=>{ weg.hidden=false; weg.replaceChildren(feld.loesung(),...(a.weg||[]).map(w=>el("p",{},satz(w))),a.hinweis?el("p",{},a.hinweis):""); };
+  const zeigWeg=()=>{ weg.hidden=false; weg.replaceChildren(feld.loesung(),...(a.weg||[]).map(w=>el("p",{},satz(w))),a.wegbild?el("div",{class:"abild"},svg(a.wegbild)):"",a.hinweis?el("p",{},a.hinweis):""); };
   const knoepfe=()=>{ pr.hidden=tipp.hidden=fertig; loes.hidden=fertig||!versuche; neu.className=fertig?"haupt":""; neu.textContent=fertig?"Nächste Aufgabe":"Andere Aufgabe"; };
-  const lade=()=>{ a=T.aufgabe(st,wuerfel(neueZahl())); versuche=0; fertig=false; feld=aufgabeFeld(a,()=>sag("")); if(a.bilder&&a.optionen.length===4) feld.querySelector(".wahl").classList.add("vier"); links.replaceChildren(feld); weg.hidden=true; sag(""); const f=feld.felder.length>0; tasten.hidden=!f; box.classList.toggle("breit",!f); knoepfe(); };
-  pruefen=()=>{ if(fertig) return; const e=feld.pruefe(); if(e===true){ gut++; fertig=true; zahl.textContent=`Richtig gelöst: ${gut}`; sag(versuche?"Richtig!":"Richtig, gleich beim ersten Mal!","gut"); if(a.weg) { weg.hidden=false; weg.replaceChildren(...a.weg.map(w=>el("p",{},satz(w)))); } if(a.hinweis) sag("Richtig! "+a.hinweis,"gut"); knoepfe(); return; }
+  const lade=()=>{ for(let i=0;i<9;i++){ a=art?aufgabeVon(T,art,st,wuerfel(neueZahl())):T.aufgabe(st,wuerfel(neueZahl())); const s=a.auftrag+(a.frage||"")+(a.bild||"")+JSON.stringify([a.l,a.optionen]); if(s!==vorher||i===8){ vorher=s; break; } } versuche=0; fertig=false; feld=aufgabeFeld(a,()=>sag("")); if(a.bilder&&a.optionen.length===4) feld.querySelector(".wahl").classList.add("vier"); links.replaceChildren(feld); weg.hidden=true; sag(""); const f=feld.felder.length>0; tasten.hidden=!f; box.classList.toggle("breit",!f); knoepfe(); };
+  pruefen=()=>{ if(fertig) return; const e=feld.pruefe(); if(e===true){ gut++; fertig=true; zahl.textContent=`Richtig gelöst: ${gut}`; sag(versuche?"Richtig!":"Richtig, gleich beim ersten Mal!","gut"); if(a.weg) { weg.hidden=false; weg.replaceChildren(...a.weg.map(w=>el("p",{},satz(w))),...(a.wegbild?[el("div",{class:"abild"},svg(a.wegbild))]:[])); } if(a.hinweis) sag("Richtig! "+a.hinweis,"gut"); knoepfe(); return; }
     if(typeof e==="string"){ sag(e,/^(Fülle|Tippe|Zeichne zuerst|Schreibe nur|Zu einem|Der Nenner)/.test(e)?"":"nein"); if(/^(Fülle|Tippe|Zeichne zuerst|Schreibe nur|Zu einem|Der Nenner)/.test(e)) return; } else sag(versuche?"Noch nicht richtig. Tipp: "+a.tipp:"Noch nicht richtig. Schau noch einmal genau hin.","nein"); versuche++; knoepfe(); };
   const stufen=[1,2,3].map(s=>el("button",{type:"button","aria-pressed":String(s===st),"aria-label":["","leichter","mittel","knifflig"][s],onclick:()=>{ st=s; stufen.forEach((b,i)=>b.setAttribute("aria-pressed",String(i+1===s))); lade(); }},STERNE[s]));
   const z=el("div"), zk=el("button",{type:"button","aria-expanded":"false",onclick:()=>{ const auf=!z.firstChild; z.replaceChildren(...(auf?[zettel()]:[])); zk.textContent=auf?"Zettel schließen":"Zettel zum Nebenrechnen"; zk.setAttribute("aria-expanded",String(auf)); }},"Zettel zum Nebenrechnen");
   box.append(el("div",{},links,melde,weg,el("div",{class:"tun"},pr,tipp,loes,neu)),tasten); lade();
-  return el("section",{id:"ueben"},el("h2",{},"Üben"),el("div",{class:"stufen"},stufen,zahl),box,el("div",{class:"neben"},zk,el("a",{class:"knopf",href:TAFEL,target:"_blank",rel:"noopener"},"Schüler-Tafel öffnen"),el("a",{class:"knopf",href:"aufgabenblatt.html#"+T.id},"Aufgaben ausdrucken")),z);
+  return el("section",{id:art==="b"?"brueche":art?"anwenden":"ueben",class:art?"anw":null},el("h2",{},art==="b"?"Nur mit Brüchen":art?"Aus dem Alltag":"Üben"),el("div",{class:"stufen"},stufen,zahl),box,el("div",{class:"neben"},zk,el("a",{class:"knopf",href:TAFEL,target:"_blank",rel:"noopener"},"Schüler-Tafel öffnen"),el("a",{class:"knopf",href:"aufgabenblatt.html#"+T.id+(art?"/1/4//"+art:"")},"Aufgaben ausdrucken")),z);
 }
 const TAFELMODUS=new URLSearchParams(location.search).has("tafel");
 function start(){
   const [id,wo,stufe]=decodeURIComponent(location.hash.slice(1)).split("/"), T=THEMEN.find(t=>t.id===id)||THEMEN[0], i=THEMEN.indexOf(T), g=GRUPPEN.find(g=>g[0]===T.gruppe), v=THEMEN[i-1], n=THEMEN[i+1]; document.title=T.titel+" – Claasmath"; document.documentElement.style.setProperty("--farbe",g[2]);
   if(TAFELMODUS){ document.body.classList.add("tafel"); $("seite").replaceChildren(el("main",{class:"innen"},el("h1",{},T.titel),erklaerung(T))); return; }   // in der Tafel-App: nur die Erklärung
+  if((wo==="anwenden"||wo==="brueche")&&typeof ANWENDEN!=="undefined"){   // eigene Seite: Anwenden
+    const br=NURBRUCH[T.id], art=wo==="brueche"&&br?"b":"a", s=[1,2,3].includes(+stufe)?+stufe:1, nach=(X,t)=>el("a",{class:"knopf",href:`#${X.id}/${art==="b"&&NURBRUCH[X.id]?"brueche":"anwenden"}`},t); document.title="Anwenden: "+T.titel+" – Claasmath";
+    $("seite").replaceChildren(menue("anwenden.html"),el("main",{class:"innen"},el("div",{class:"titel"},el("h1",{},"Anwenden: "+T.titel),el("p",{},"Lies genau. Was ist gesucht, und welche Rechnung passt dazu?"),el("div",{class:"sprung"},el("a",{class:"knopf",href:"anwenden.html#"+g[0]},"‹ "+g[1]),el("a",{class:"knopf",href:"#"+T.id},"Erklärung"),el("a",{class:"knopf",href:"#"+T.id+"/ueben"},"Üben"),el("a",{class:"knopf",href:"checkliste.html#"+T.id},"Checkliste"))),
+      br?el("div",{class:"wege artwahl"},[["anwenden","Aus dem Alltag","a"],["brueche","Nur mit Brüchen","b"]].map(([w,t,k])=>el("a",{class:"knopf",href:`#${T.id}/${w}`,"aria-current":k===art?"page":null},t))):"",uebung(T,s,art),el("div",{class:"weiter"},v?nach(v,"‹ "+v.titel):el("span"),n?nach(n,n.titel+" ›"):el("span")))); scrollTo(0,0); return; }
   const spr=(t,z)=>el("a",{class:"knopf",href:`#${T.id}/${z}`,onclick:e=>{ e.preventDefault(); $(z).scrollIntoView(); }},t);
   $("seite").replaceChildren(menue(wo==="ueben"?"ueben.html":"erklaeren.html"),
-    el("main",{class:"innen"},el("div",{class:"titel"},el("h1",{},T.titel),el("p",{},satz(T.kurz)),el("div",{class:"sprung"},el("a",{class:"knopf",href:(wo==="ueben"?"ueben":"erklaeren")+".html#"+g[0]},"‹ "+g[1]),spr("So geht es","erklaerung"),spr("Üben","ueben"))),erklaerung(T),uebung(T,[1,2,3].includes(+stufe)?+stufe:1),
+    el("main",{class:"innen"},el("div",{class:"titel"},el("h1",{},T.titel),el("p",{},satz(T.kurz)),el("div",{class:"sprung"},el("a",{class:"knopf",href:(wo==="ueben"?"ueben":"erklaeren")+".html#"+g[0]},"‹ "+g[1]),spr("So geht es","erklaerung"),spr("Üben","ueben"),...(typeof ANWENDEN==="undefined"?[]:[el("a",{class:"knopf",href:"#"+T.id+"/anwenden"},"Anwenden"),spr("Checkliste","checkliste")]))),erklaerung(T),uebung(T,[1,2,3].includes(+stufe)?+stufe:1),typeof KANN==="undefined"?"":el("section",{id:"checkliste"},el("h2",{},"Meine Checkliste"),el("p",{class:"buch"},buchText(T.id).join(" · ")),checkTabelle(T),el("div",{class:"neben"},el("a",{class:"knopf haupt",href:"#"+T.id+"/anwenden"},"Weiter zum Anwenden"),el("a",{class:"knopf",href:"checkliste.html#"+T.id},"Checkliste drucken"),el("a",{class:"knopf",href:"checkliste.html"},"Alle Checklisten"))),
       el("div",{class:"weiter"},v?el("a",{class:"knopf",href:"#"+v.id},"‹ "+v.titel):el("span"),el("a",{class:"knopf",href:T.raum+".html"},"Escape-Room: "+RAEUME[T.raum]),n?el("a",{class:"knopf",href:"#"+n.id},n.titel+" ›"):el("span"))));
   if(wo&&$(wo)) $(wo).scrollIntoView(); else scrollTo(0,0);
 }

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Anwenden – Claasmath</title>
+<link rel="stylesheet" href="lernen.css"><link rel="stylesheet" href="seite.css">
+</head>
+<body>
+<main class="seite" id="inhalt"></main>
+<script src="escape.js"></script><script src="lernen.js"></script><script src="themen-rechnen.js"></script><script src="themen-brueche.js"></script><script src="themen-geometrie.js"></script><script src="themen-koerper.js"></script><script src="anwenden.js"></script><script src="seite.js"></script>
+<script>
+"use strict";
+document.body.prepend(menue("anwenden.html")); document.body.append(fusszeile());
+$("inhalt").append(el("div",{class:"kopfzeile"},el("h1",{},"Anwenden"),el("p",{},"Aufgaben aus dem Alltag: Hier musst du selbst herausfinden, was zu rechnen ist. Am besten übst du das Thema vorher.")),
+  el("div",{class:"papierband"},svg(bild(120,120,torte(60,60,52,5,8))),el("p",{},el("b",{},"Pizza und Kuchen"),"Bei allen Bruchthemen gibt es zusätzlich Aufgaben nur mit Brüchen."),el("a",{class:"knopf",href:"#brueche"},"Zu den Brüchen")));
+const sterne=(T,wo)=>el("div",{},[1,2,3].map(s=>el("a",{href:`thema.html#${T.id}/${wo}/${s}`,"aria-label":`${T.titel}, ${wo==="brueche"?"nur mit Brüchen":"aus dem Alltag"}, ${["","leichter","mittel","knifflig"][s]}`},STERNE[s])));
+gruppenSeite($("inhalt"),"uebungen",T=>NURBRUCH[T.id]?el("article",{class:"uebung doppelt"},el("h3",{},T.titel),el("p",{},"Aus dem Alltag"),sterne(T,"anwenden"),el("p",{},"Nur mit Brüchen"),sterne(T,"brueche")):el("article",{class:"uebung"},el("h3",{},T.titel),sterne(T,"anwenden")));
+</script>
+</body>
+</html>
