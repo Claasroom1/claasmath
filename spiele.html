@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Spiele – Claasmath</title>
+<link rel="stylesheet" href="lernen.css"><link rel="stylesheet" href="seite.css">
+</head>
+<body>
+<main class="seite" id="inhalt"></main>
+<script src="escape.js"></script><script src="lernen.js"></script><script src="themen-rechnen.js"></script><script src="themen-brueche.js"></script><script src="themen-geometrie.js"></script><script src="themen-koerper.js"></script><script src="murks-bilder.js"></script><script src="seite.js"></script>
+<script>
+"use strict";
+document.body.prepend(menue("spiele.html")); document.body.append(fusszeile());
+// Neues Spiel = neue Zeile
+const SPIELE=[{titel:"Baron Murks",datei:"baron-murks.html",jg:"Klasse 5 und 6",text:"Eine verrückte Rechenmaschine bringt alle Zahlen durcheinander. Lauf, spring und rechne dich durch fünf Level bis zu ihr durch.",bild:()=>MB.plakat(el("canvas",{"aria-hidden":"true"})),
+  level:[["Die Streckenschlucht","Strecke, Strahl und Gerade","linien"],["Die Würfelburg","Würfelnetze und Würfelgebäude","wuerfelbauten"],["Das Zahlenschloss","Rechenregeln, Runden, Teiler","vorfahrt"],["Die Hexenküche","Brüche addieren und subtrahieren","bruch-plus"],["Baron Murks","von allem etwas",""]]}];
+$("inhalt").append(el("div",{class:"kopfzeile"},el("h1",{},"Spiele"),el("p",{},"Rechnen, springen, gewinnen. Am besten am Computer mit Tastatur oder am Tablet im Querformat.")),
+  ...SPIELE.map(s=>el("article",{class:"spielk"},el("a",{class:"bild",href:s.datei,tabindex:"-1","aria-hidden":"true"},s.bild()),el("div",{class:"drin"},el("h2",{},s.titel),el("p",{class:"jg"},s.jg),el("p",{},s.text),
+    el("ol",{},s.level.map(([n,t,id])=>el("li",{},el("b",{},n+": "),id?el("a",{href:"thema.html#"+id},t):t))),el("a",{class:"los",href:s.datei,"aria-label":s.titel+" spielen"},"Spielen")))));
+</script>
+</body>
+</html>

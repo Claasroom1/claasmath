@@ -4,7 +4,8 @@ const MENUE = [   // Datei, Text, Zeichen
   ["erklaeren.html", "Erklären", `<path d="M2.500 18.500H21.500L12 9Z"/><path d="M12 9v9.500M7.500 18.500v-2M16.500 18.500v-2"/>`],
   ["ueben.html", "Üben", `<path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19Z"/><path d="M13.500 7l3.500 3.500M13 20.500h8"/>`],
   ["escape-rooms.html", "Escape-Rooms", `<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2.500"/>`],
-  ["aufgabenblatt.html", "Aufgabenblatt", `<path d="M6 3h8.500L19 7.500V21H6Z"/><path d="M14 3v5h5M9 12.500h6.500M9 16.500h6.500"/>`]];
+  ["aufgabenblatt.html", "Aufgabenblatt", `<path d="M6 3h8.500L19 7.500V21H6Z"/><path d="M14 3v5h5M9 12.500h6.500M9 16.500h6.500"/>`],
+  ["spiele.html", "Spiele", `<path d="M7.500 7.500h9a5 5 0 0 1 4.900 5.900l-.6 3.100a2.300 2.300 0 0 1-4.200.8l-1.100-1.800h-7l-1.100 1.800a2.300 2.300 0 0 1-4.200-.8l-.6-3.100A5 5 0 0 1 7.500 7.500ZM8 10v3.500M6.250 11.750h3.500M15.500 10.500v.1M17.500 12.900v.1"/>`]];
 const ZEICHEN_TAFEL = `<rect x="3" y="4" width="18" height="12.500" rx="1.500"/><path d="M8 21l2-4.500M16 21l-2-4.500M7.500 12.500l3-3.500 2.500 2 3-3.500"/>`;
 const ZEICHEN_FRAGE = `<circle cx="12" cy="12" r="9"/><path d="M9.300 9.600a2.700 2.700 0 1 1 4 2.400c-.9.500-1.300 1-1.300 1.900M12 16.900v.1"/>`;
 const zeichen = z => svg(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${z}</svg>`);
