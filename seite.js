@@ -6,6 +6,7 @@ const MENUE = [   // Datei, Text, Zeichen
   ["escape-rooms.html", "Escape-Rooms", `<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2.500"/>`],
   ["aufgabenblatt.html", "Aufgabenblatt", `<path d="M6 3h8.500L19 7.500V21H6Z"/><path d="M14 3v5h5M9 12.500h6.500M9 16.500h6.500"/>`]];
 const ZEICHEN_TAFEL = `<rect x="3" y="4" width="18" height="12.500" rx="1.500"/><path d="M8 21l2-4.500M16 21l-2-4.500M7.500 12.500l3-3.500 2.500 2 3-3.500"/>`;
+const ZEICHEN_FRAGE = `<circle cx="12" cy="12" r="9"/><path d="M9.300 9.600a2.700 2.700 0 1 1 4 2.400c-.9.500-1.300 1-1.300 1.900M12 16.900v.1"/>`;
 const zeichen = z => svg(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${z}</svg>`);
 // Schriftzug, mit Zirkel und Lineal konstruiert
 function schriftzug(hell) {
@@ -18,7 +19,7 @@ function menue(aktiv, hell) {
     el("nav", { "aria-label": "Hauptmenü" }, MENUE.map(([d, t, z]) => el("a", { href: d, "aria-current": d === aktiv ? "page" : null }, zeichen(z), el("span", {}, t)))),
     el("a", { class: "tafel", href: TAFEL, target: "_blank", rel: "noopener", title: "Schüler-Tafel öffnen", "aria-label": "Schüler-Tafel öffnen" }, zeichen(ZEICHEN_TAFEL), el("span", {}, "Schüler-Tafel"))));
 }
-const fusszeile = () => el("footer", { class: "fusszeile" }, el("div", {}, el("span", {}, "Ohne Anmeldung. Spielstände bleiben auf eurem Gerät."), el("a", { href: "https://claasroom1.github.io/schule/" }, "Alle Apps von Claasroom")));
+const fusszeile = () => el("footer", { class: "fusszeile" }, el("div", {}, el("span", {}, "Ohne Anmeldung. Spielstände bleiben auf eurem Gerät."), el("a", { href: "warum.html" }, "Warum noch lernen?"), el("a", { href: "https://claasroom1.github.io/schule/" }, "Alle Apps von Claasroom")));
 // Filterknöpfe: [[Wert, Text], …], zeig(Wert); der Wert steht in der Adresse (#brueche)
 function filter(liste, zeig) {
   const k = liste.map(([w, t]) => el("button", { type: "button", onclick: () => { history.replaceState(null, "", w ? "#" + w : location.pathname + location.search); setz(); } }, t));

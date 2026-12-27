@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Warum noch lernen? – Claasmath</title>
+<link rel="stylesheet" href="lernen.css"><link rel="stylesheet" href="seite.css">
+<style>
+.warum{max-width:1040px} .warum p{max-width:66ch} .warum section{padding:30px 0} .warum section>p+p,.warum section>h2+p{margin-top:12px} .warum section>h2{margin-bottom:4px} .warum section>.saetze+p{margin-top:18px} .warum section>.klug+p,.warum section>.wegbild+p{margin-top:22px}
+.warum .kern{font-size:clamp(1.25rem,2.4vw,1.6rem);font-weight:650;line-height:1.4;max-width:44ch}
+/* Zwei Wege */
+.wegbild{margin-top:22px;display:grid;gap:26px} .wegbild h3{font-size:1.2rem;margin-bottom:12px}
+.kette{display:flex;align-items:stretch;list-style:none;padding:0} .kette li{display:flex;align-items:center;flex:0 1 auto} .kette li>span{display:grid;place-items:center;text-align:center;min-height:74px;padding:10px 18px;border:2px solid var(--tinte);border-radius:12px;background:#fff;font-weight:650;line-height:1.25}
+.kette li+li::before{content:"";flex:none;width:44px;height:18px;background:var(--rot);clip-path:polygon(0 38%,62% 38%,62% 0,100% 50%,62% 100%,62% 62%,0 62%);margin:0 7px} .kette .gelb>span{background:#ffe08f}
+.wegbild .folge{margin-top:12px;font-weight:650}
+.lauf .kette li,.lauf .folge{animation:komm .5s ease-out backwards;animation-delay:calc(var(--i)*.55s)} @keyframes komm{from{opacity:0;transform:translateX(-14px)}}
+.wegbild>div>button{margin-top:4px}
+/* Gründe */
+.gruende{display:grid;margin-top:14px} .gruende>div{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:8px 36px;padding:20px 0;border-top:2px solid #cfdce5} .gruende h3{font-size:1.3rem} 
+.studie{margin-top:24px;padding:20px 24px;background:#e9f0f5;border-radius:16px} .studie h3{margin-bottom:8px} .studie small{display:block;margin-top:10px;color:var(--grau);font-size:.9rem}
+.saetze{list-style:none;padding:0;margin-top:16px;display:flex;flex-wrap:wrap;gap:10px} .saetze li{padding:10px 18px;border:2px solid var(--tinte);border-radius:18px 18px 18px 4px;background:#fff;font-weight:650}
+.klug{margin-top:14px;padding-left:1.4em;display:grid;gap:10px;font-size:1.08rem;max-width:66ch} .klug li::marker{font-weight:800}
+.denk{margin-top:18px;border-radius:20px;background:var(--gelb);padding:30px 32px} .denk p{font-size:clamp(1.35rem,3vw,2rem);font-weight:700;line-height:1.3;min-height:4.2em;max-width:34ch} .denk div{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px} .denk div span{font-weight:650}
+.nurdruck{display:none}
+@media (max-width:820px){.kette{flex-direction:column;align-items:stretch} .kette li{flex-direction:column;align-items:stretch} .kette li>span{min-height:56px} .kette li+li::before{width:18px;height:34px;align-self:center;margin:5px 0;clip-path:polygon(38% 0,62% 0,62% 58%,100% 58%,50% 100%,0 58%,38% 58%)} .gruende>div{grid-template-columns:minmax(0,1fr)} .denk{padding:22px} @keyframes komm{from{opacity:0;transform:translateY(-10px)}}}
+@media (prefers-reduced-motion:reduce){.lauf .kette li,.lauf .folge{animation:none}}
+@media print{.wegbild button,.denk,.fusszeile{display:none} .nurdruck{display:block;margin-top:12px} .nurdruck li{margin-bottom:9px} .lauf .kette li,.lauf .folge{animation:none} .kette li+li::before{background:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact} .gruende>div,.saetze li,.klug li,.studie{break-inside:avoid} section>h2{break-after:avoid} .warum section{padding:14px 0}}
+</style>
+</head>
+<body>
+<main class="seite warum" id="inhalt"></main>
+<script src="escape.js"></script><script src="lernen.js"></script><script src="seite.js"></script>
+<script>
+"use strict";
+document.body.prepend(menue()); document.body.append(fusszeile());
+const p=(t,k)=>el("p",k?{class:k}:{},satz(t)), teil=(titel,...k)=>el("section",{},el("h2",{},titel),...k);
+
+// ---------- Zwei Wege ----------
+let nr=0; const kette=(titel,l,folge)=>el("div",{},el("h3",{},titel),el("ol",{class:"kette"},l.map(([t,g])=>el("li",{class:g?"gelb":null,style:`--i:${nr++}`},el("span",{},t)))),el("p",{class:"folge",style:`--i:${nr++}`},folge));
+const wege=el("div",{class:"wegbild lauf"},
+  kette("Nur abschreiben",[["Frage"],["Handy"],["Antwort"]],"Fertig. Im Kopf ist nichts Neues."),
+  kette("Mitdenken",[["Frage"],["selbst probieren",1],["Handy fragen"],["prüfen",1],["verstanden",1]],"Dauert länger. Dafür kannst du es beim nächsten Mal selbst."),
+  el("div",{},el("button",{type:"button",onclick:()=>{ wege.classList.remove("lauf"); void wege.offsetWidth; wege.classList.add("lauf"); }},"Noch einmal zeigen")));
+
+nr=0;   // die zweite Kette zählt für sich
+
+// ---------- Fragen zum Nachdenken ----------
+const FRAGEN=["Was kannst du heute, was du vor einem Jahr noch nicht konntest? Wie hast du das geschafft?","Wobei hilft dir das Handy beim Lernen? Wobei nimmt es dir das Lernen weg?","Ein Tag ganz ohne Handy: Was klappt trotzdem, was nicht?","Wann hast du etwas geglaubt, das gar nicht stimmte? Wie hast du es gemerkt?","Was möchtest du können, ohne nachzusehen?","Was sollte man heute in der Schule weniger üben und was mehr?","Wem hast du zuletzt etwas erklärt? Was hast du dabei selbst besser verstanden?"];
+let f=0; const frage=el("p",{"aria-live":"polite"},FRAGEN[0]), zahl=el("span",{},`1 von ${FRAGEN.length}`);
+const denk=el("div",{class:"denk"},frage,el("div",{},el("button",{type:"button",onclick:()=>{ f=(f+1)%FRAGEN.length; frage.textContent=FRAGEN[f]; zahl.textContent=`${f+1} von ${FRAGEN.length}`; }},"Nächste Frage"),zahl));
+
+$("inhalt").append(
+  el("div",{class:"kopfzeile"},el("h1",{},"Warum noch lernen?"),el("p",{},"Das Handy rechnet, übersetzt, verbessert die Rechtschreibung und fasst alles zusammen. Wozu dann noch üben? Die Frage ist gut. Hier kommt eine ehrliche Antwort.")),
+  teil("Erst einmal: Du hast recht",p("Das Handy kann vieles schneller als wir. Manches muss man heute wirklich weniger üben als früher. Es wäre dumm, so ein Werkzeug nicht zu benutzen."),p("Im Handy stecken Informationen. Wissen ist das, womit *du* denken kannst.","kern")),
+  teil("Zwei Wege zur Antwort",p("Beide Wege führen zu einer Lösung im Heft. Nur einer verändert etwas in deinem Kopf."),wege),
+  teil("Wissen führt zu den richtigen Fragen",
+    p("Dein Fahrrad macht Geräusche. Wer nichts über Fahrräder weiß, fragt das Handy: „Fahrrad kaputt, was tun?“ Zurück kommen hundert Möglichkeiten."),
+    p("Wer sich ein bisschen auskennt, fragt: „Warum schleift die Bremse vorn, wenn ich gar nicht bremse?“ Diese Frage führt zu einer Antwort, die weiterhilft."),
+    p("Beide haben dasselbe Handy. Den Unterschied macht, was sie vorher schon wussten."),
+    el("div",{class:"wegbild"},kette("So wächst Wissen",[["Du weißt etwas",1],["Du fragst genauer"],["Du verstehst die Antwort"],["Du weißt mehr",1]],"Und dann geht es von vorn los, mit einer noch besseren Frage.")),
+    p("Der Anfang fehlt, wenn im Kopf nichts ist. Dann weißt du nicht, wonach du suchen sollst, und du verstehst die Antwort vielleicht gar nicht.")),
+  teil("Wissen ist noch nicht Können",
+    p("Du kannst alles über das Radfahren lesen: lenken, treten, das Gleichgewicht halten. Beim ersten Versuch wackelst du trotzdem. Fahren lernst du nur beim Fahren."),
+    p("In Mathe ist es genauso. Eine Erklärung zu verstehen ist der Anfang. Ob du es kannst, zeigt sich erst, wenn du allein vor einer neuen Aufgabe sitzt."),
+    (nr=0,el("div",{class:"wegbild"},kette("Vom Wissen zum Können",[["wissen, wie es geht"],["ausprobieren",1],["Fehler finden",1],["noch einmal üben",1],["können"]],"Fehler gehören dazu. Sie zeigen dir, was du als Nächstes üben kannst."))),
+    p("Üben allein reicht aber nicht. Das gehört auch dazu:"),
+    el("ul",{class:"klug"},["*Verstehen:* Du weißt, warum der Weg klappt, und nicht nur, wie er geht.","*Rückmeldung:* Jemand sagt dir, was schon stimmt und was noch nicht. Sonst übst du vielleicht einen Fehler ein.","*Abwechslung:* Du löst verschiedene Aufgaben. So lernst du, wann welcher Weg passt.","*Dranbleiben:* Du übst lieber oft und kurz als einmal ganz lange. Und du gibst nicht beim ersten Fehler auf."].map(t=>el("li",{},satz(t)))),
+    p("Mit jeder Aufgabe sammelst du *Erfahrung*. Irgendwann siehst du einer Aufgabe an, welcher Weg passt. Diese Erfahrung kann dir kein Handy abnehmen.")),
+  teil("Wozu das Wissen im Kopf gut ist",el("div",{class:"gruende"},[
+    ["Üben ist Training","Ein Gabelstapler hebt viel mehr als du. Trotzdem nimmt ihn niemand mit zum Sport, denn davon wird man nicht stärker. Beim Üben ist es genauso: Das Ergebnis kennt deine Lehrkraft schon. Wichtig ist, was beim Rechnen in deinem Kopf passiert."],
+    ["Du merkst, wenn etwas nicht stimmt","Auch eine KI macht Fehler, und sie klingt dabei genauso sicher wie sonst. Das fällt nur auf, wenn man selbst etwas davon versteht. Wer weiß, was ungefähr herauskommen muss, glaubt nicht jede Zahl."],
+    ["Neues passt an Altes","Was du schon kannst, hilft dir beim Nächsten. Wer das Einmaleins im Kopf hat, kann beim Bruchrechnen auf die Brüche achten und muss nicht jede kleine Rechnung nachschlagen."],
+    ["Du kannst mitreden","Ein Handy übersetzt Sätze. Einen Witz machen, trösten, streiten und sich wieder vertragen: Das klappt besser ohne Gerät dazwischen."],
+    ["Dir macht keiner etwas vor","Ist das Angebot wirklich billiger? Stimmt die Nachricht? Was steht in dem Vertrag? Wer selbst nachdenken kann, muss nicht alles glauben."]].map(([a,b])=>el("div",{},el("h3",{},a),el("p",{},b)))),
+    el("div",{class:"studie"},el("h3",{},"Das haben Forscher ausprobiert"),el("p",{},"Fast tausend Jugendliche in der Türkei übten Mathe. Eine Gruppe durfte dabei eine KI benutzen und löste viel mehr Aufgaben richtig. Dann kam die Prüfung ohne KI. Jetzt war diese Gruppe schlechter als die Jugendlichen, die ohne KI geübt hatten."),el("p",{style:"margin-top:10px"},"Eine dritte Gruppe hatte eine KI, die nur Tipps gab und keine Lösungen verriet. Bei ihr gab es diesen Nachteil fast nicht."),el("small",{},"Bastani und andere: Generative AI without guardrails can harm learning, PNAS 2025"))),
+  teil("So hilft dir das Handy beim Lernen",el("ol",{class:"klug"},["*Probiere es zuerst selbst*, auch wenn es nicht gleich klappt.","*Bitte um einen Tipp*, nicht um die Lösung.","*Frag nach*, bis du es verstanden hast.","*Prüfe die Antwort:* Kann das ungefähr stimmen? Mach einen Überschlag.","*Leg das Handy weg* und erkläre es jemandem. Klappt das, dann kannst du es."].map(t=>el("li",{},satz(t)))),
+    p("Gute Sätze zum Nachfragen, bei einer KI genauso wie bei Menschen:"),el("ul",{class:"saetze"},["Gib mir nur einen Tipp.","Warum macht man das so?","Zeig mir ein anderes Beispiel.","Erkläre es einfacher.","Woher weißt du das?","Stell mir drei Fragen dazu."].map(t=>el("li",{},"„"+t+"“"))),p("Viele KI-Programme haben ein Mindestalter. Frag vorher zu Hause oder in der Schule, ob und welche du benutzen darfst.")),
+  teil("Zum Nachdenken und Reden",p("Allein, zu zweit oder mit der ganzen Klasse. Es gibt kein Richtig oder Falsch."),denk,el("ol",{class:"nurdruck"},FRAGEN.map(t=>el("li",{},t)))),
+  teil("Und wenn du es trotzdem nicht einsiehst?",p("Dann frag nach! „Wozu brauche ich das?“ ist eine kluge Frage. Manchmal ist die Antwort: für den Beruf. Manchmal: für das nächste Thema. Und manchmal: weil dein Kopf dabei etwas lernt, das du später an ganz anderer Stelle brauchst."),p("Das Handy kann dir fast jede Antwort geben. Ob sie stimmt und was du damit machst, entscheidest du.","kern")));
+const seher=new IntersectionObserver(l=>l.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("lauf"); seher.unobserve(e.target); } }),{threshold:.4}); document.querySelectorAll(".wegbild:not(.lauf)").forEach(w=>seher.observe(w));   // laufen erst, wenn sie zu sehen sind
+</script>
+</body>
+</html>
